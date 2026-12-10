@@ -109,3 +109,6 @@ and in the Britannica entry on jacks.
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_17/` - the release candidate: PT7, the technical
   documentation, the user guide, the evidence index, the signed reflection, and the build, freeze,
   readiness, issue and secret-scan evidence, with six release screenshots.
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_16/` - the performance and packaging activity: the
+  profiling harness, the uncapped capture and control run, the bottleneck table, the 59-check
+  regression, and the `.aab` bundle built beside the APK.

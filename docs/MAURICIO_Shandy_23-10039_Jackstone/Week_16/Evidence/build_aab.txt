@@ -1,0 +1,49 @@
+BUILD RECORD - WEEK 16 APP BUNDLE
+Jackstone 1.0.0-rc1 (.aab)
+=========================================================================
+
+repository          https://github.com/shandyanne/Jackstone
+branch              main
+release             v1.0.0-rc1 (same tag as the APK; no new version, no new tag)
+built               2026-12-10 20:41 local, build time 807 s
+unity editor        6000.6.0f1
+urp                 17.6.0
+
+ARTEFACT
+
+file                Builds/J1_Jackstone_1.0.0-rc1.aab
+                    copied to Week_16/J1_Jackstone_1.0.0-rc1.aab
+bytes               44082411  (42.04 MB)
+md5                 4ecac9af8d62c45dc7a60612c1c604e3
+entries             424
+bundle config       BundleConfig.pb            present
+manifest            base/manifest/AndroidManifest.xml
+dex                 base/dex/classes.dex
+native libs         base/lib/armeabi-v7a/libil2cpp.so, base/lib/arm64-v8a/libil2cpp.so
+
+PLAYER SETTINGS AT BUILD TIME
+
+productName         Jackstone
+bundleVersion       1.0.0-rc1
+version code        7
+application id      com.mauricio.jackstone
+company             Shandy Mauricio
+scripting backend   IL2CPP
+architectures       ARMv7, ARM64
+minimum sdk         AndroidApiLevel26
+orientation         portrait
+build app bundle    on (this build only; the setting is restored to off afterwards)
+scene               Assets/Scenes/Jackstone.unity
+
+BUILD REPORT
+
+result              Succeeded
+errors              0
+warnings            0
+wall clock          807 s
+
+WHY THERE IS NO NEW TAG
+
+This bundle is the same release as the APK: same version, same version code, same runtime source.
+The only source changes after the v1.0.0-rc1 tag are editor tooling (Week16Profiler) and an
+editor-only counter in StoneView, neither of which is compiled into the player.

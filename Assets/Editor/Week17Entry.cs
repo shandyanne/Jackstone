@@ -50,6 +50,16 @@ public static class Week17Entry
         UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Week 13/Run Data Checks");
     }
 
+    public static void Perf()
+    {
+        UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Week 16/Run Performance Capture (press Play first)");
+    }
+
+    public static void BuildBundle()
+    {
+        UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Week 17/Build Release Candidate AAB");
+    }
+
     public static string Live()
     {
         Jackstone.GameManager game = UnityEngine.Object.FindAnyObjectByType<Jackstone.GameManager>();

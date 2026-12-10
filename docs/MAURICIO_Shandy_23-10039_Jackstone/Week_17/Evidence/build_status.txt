@@ -1,1 +1,1 @@
-result=Succeeded errors=0 warnings=2 size=550106374 seconds=514 file=E:\shandyjackstone\Jackstone\Builds\J1_Jackstone_1.0.0-rc1.apk bytes=44773592 md5=99e7a86e9fb0f4ac1bea76e22562faa6
+queued

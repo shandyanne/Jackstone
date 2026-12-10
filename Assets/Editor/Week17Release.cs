@@ -12,6 +12,7 @@ namespace Jackstone.EditorTools
         public const int VersionCode = 7;
         private const string BuildFolder = "Builds";
         private const string ApkName = "J1_Jackstone_1.0.0-rc1.apk";
+        private const string AabName = "J1_Jackstone_1.0.0-rc1.aab";
         private const string EvidenceFolder = "docs/MAURICIO_Shandy_23-10039_Jackstone/Week_17/Evidence";
 
         [MenuItem("Tools/Week 17/Apply Release Candidate Settings")]
@@ -47,6 +48,15 @@ namespace Jackstone.EditorTools
             EditorApplication.update += QueuedTick;
         }
 
+        [MenuItem("Tools/Week 17/Build Release Candidate AAB")]
+        public static void BuildReleaseCandidateBundle()
+        {
+            bundleBuild = true;
+            BuildReleaseCandidate();
+        }
+
+        private static bool bundleBuild;
+
         private static bool queued;
 
         private static void QueuedTick()
@@ -63,12 +73,17 @@ namespace Jackstone.EditorTools
 
         private static void RunBuild()
         {
-            string status = StatusPath();
+            bool bundle = bundleBuild;
+            bundleBuild = false;
+
+            string status = StatusPath(bundle);
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", BuildFolder));
             Directory.CreateDirectory(folder);
-            string apk = Path.Combine(folder, ApkName);
+            string apk = Path.Combine(folder, bundle ? AabName : ApkName);
 
             File.WriteAllText(status, "building " + apk);
+
+            EditorUserBuildSettings.buildAppBundle = bundle;
 
             BuildPlayerOptions options = new BuildPlayerOptions
             {
@@ -81,6 +96,7 @@ namespace Jackstone.EditorTools
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
+            EditorUserBuildSettings.buildAppBundle = false;
 
             string line = $"result={summary.result} errors={summary.totalErrors} warnings={summary.totalWarnings} " +
                           $"size={summary.totalSize} seconds={summary.totalTime.TotalSeconds:F0}";
@@ -103,6 +119,12 @@ namespace Jackstone.EditorTools
         private static string StatusPath()
         {
             return Path.GetFullPath(Path.Combine(Application.dataPath, "..", EvidenceFolder, "build_status.txt"));
+        }
+
+        private static string StatusPath(bool bundle)
+        {
+            return Path.GetFullPath(Path.Combine(Application.dataPath, "..", EvidenceFolder,
+                bundle ? "build_aab_status.txt" : "build_status.txt"));
         }
 
         private static string Md5(string path)

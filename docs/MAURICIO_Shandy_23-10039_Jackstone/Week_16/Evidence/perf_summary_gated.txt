@@ -1,0 +1,10 @@
+WEEK 16 PERFORMANCE CAPTURE
+unity=6000.6.0f1 screen=1304x731 uncapped=true targetFps=-1 vsync=0 cpu=AMD Ryzen 5 5600G with Radeon Graphics  gpu=NVIDIA GeForce GTX 1070
+runs=3 secondsPerRun=20 scene=Jackstone
+
+control: frames=4929 avgFrame=2.03ms p95Frame=3.09ms avgMain=2.02ms p95Main=3.09ms gcKBPerFrame=9.55 shadowWritesPerSec=0.0 managed=77.4MB file=raw_csv/perf_control.csv
+run1: frames=10016 avgFrame=2.00ms p95Frame=2.90ms avgMain=1.99ms p95Main=2.91ms gcKBPerFrame=9.75 shadowWritesPerSec=144.8 managed=81.3MB file=raw_csv/perf_run1.csv
+run2: frames=11035 avgFrame=1.81ms p95Frame=2.53ms avgMain=1.81ms p95Main=2.53ms gcKBPerFrame=9.71 shadowWritesPerSec=156.1 managed=82.5MB file=raw_csv/perf_run2.csv
+run3: frames=10158 avgFrame=1.97ms p95Frame=2.92ms avgMain=1.96ms p95Main=2.92ms gcKBPerFrame=9.74 shadowWritesPerSec=149.8 managed=83.0MB file=raw_csv/perf_run3.csv
+
+budget: 16.67 ms per frame at 60 fps

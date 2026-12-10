@@ -218,6 +218,9 @@ namespace Jackstone
             }
 
             Vector3 position = transform.position;
+#if UNITY_EDITOR
+            ShadowWrites++;
+#endif
             shadow.transform.position = new Vector3(position.x, shadowGroundY, position.z);
 
             Vector3 scale = shadow.transform.localScale;
@@ -227,5 +230,9 @@ namespace Jackstone
                 shadow.transform.localScale = new Vector3(shadowSize, scale.y, shadowSize);
             }
         }
+
+#if UNITY_EDITOR
+        public static int ShadowWrites;
+#endif
     }
 }
