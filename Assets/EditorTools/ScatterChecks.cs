@@ -81,6 +81,7 @@ namespace Jackstone.EditorTools
                 WaitForStrongSettle,
                 TossAndClear,
                 WaitForClear,
+                AdvanceKeepsLayout,
                 TouchStart,
                 TouchPlace,
                 TouchGrab,
@@ -220,7 +221,7 @@ namespace Jackstone.EditorTools
         private static bool StrongFlick()
         {
             seenRating = string.Empty;
-            game.JumpToStage(0);
+            game.ScatterAgain();
             Check("S10", game.State == GameState.Scatter, $"state={game.State}");
 
             bool flicked = game.ScatterFlick(DirectionToPile(), 1.0f);
@@ -292,9 +293,41 @@ namespace Jackstone.EditorTools
             return true;
         }
 
+        private static bool AdvanceKeepsLayout()
+        {
+            Vector3[] before = new Vector3[10];
+
+            for (int i = 0; i < 10; i++)
+            {
+                StoneView stone = stones.GetStone(i);
+                before[i] = stone != null ? stone.transform.position : Vector3.zero;
+            }
+
+            game.Advance();
+
+            float maxMove = 0f;
+
+            for (int i = 0; i < 10; i++)
+            {
+                StoneView stone = stones.GetStone(i);
+
+                if (stone != null)
+                {
+                    maxMove = Mathf.Max(maxMove, Vector3.Distance(before[i], stone.transform.position));
+                }
+            }
+
+            Check("S22b", game.State == GameState.Ready, $"state={game.State} (the next round must not scatter again)");
+            Check("S22c", maxMove < 0.01f, $"maxMove={maxMove:F3} (the jacks stay on the spots they landed on)");
+            Check("S22d", game.CurrentStage.requiredJacks == 2, $"stage={game.CurrentStage.stageName} needs={game.CurrentStage.requiredJacks}");
+            Check("S22e", stones.AvailableCount == 10, $"available={stones.AvailableCount}");
+            return true;
+        }
+
         private static bool TouchStart()
         {
             game.JumpToStage(0);
+            game.ScatterAgain();
             seenRating = string.Empty;
             bool flicked = game.ScatterFlick(DirectionToPile(), 0.5f);
             Check("S23", flicked && game.State == GameState.ScatterFlight, $"state={game.State}");
@@ -359,6 +392,7 @@ namespace Jackstone.EditorTools
         private static bool WrongCountStart()
         {
             game.JumpToStage(2);
+            game.ScatterAgain();
             Check("S28", game.CurrentStage.requiredJacks == 3, $"stage={game.CurrentStage.stageName} needs={game.CurrentStage.requiredJacks}");
             bool flicked = game.ScatterFlick(DirectionToPile(), 0.5f);
             Check("S29", flicked && game.State == GameState.ScatterFlight, $"state={game.State}");
@@ -402,14 +436,15 @@ namespace Jackstone.EditorTools
 
         private static bool RetryKeepsObjects()
         {
+            float spreadBefore = stones.AverageDistance();
             game.Retry();
-            Check("S33", game.State == GameState.Scatter, $"state={game.State}");
+            Check("S33", game.State == GameState.Ready, $"state={game.State} (a retry does not re-scatter)");
             Check("S34", stones.AvailableCount == 10, $"available={stones.AvailableCount}");
             Check("S35", CountStones() == 10, $"stoneObjects={CountStones()}");
             Check("S36", game.GrabCount == 0, $"grabbed={game.GrabCount}");
 
             float spread = stones.AverageDistance();
-            Check("S37", spread < 0.80f, $"pileSpread={spread:F2}");
+            Check("S37", Mathf.Abs(spread - spreadBefore) < 0.02f, $"spread={spread:F2} kept={spreadBefore:F2}");
             Check("S38", PowerFill() < 0.001f, $"powerFill={PowerFill():F2}");
             return true;
         }
@@ -417,6 +452,7 @@ namespace Jackstone.EditorTools
         private static bool BounceStart()
         {
             game.JumpToStage(0);
+            game.ScatterAgain();
             bool flicked = game.ScatterFlick(DirectionToPile(), 0.5f);
             Check("S39", flicked && game.State == GameState.ScatterFlight, $"state={game.State}");
             phaseStart = Now;
@@ -473,6 +509,7 @@ namespace Jackstone.EditorTools
         private static bool CatchStart()
         {
             game.JumpToStage(0);
+            game.ScatterAgain();
             bool flicked = game.ScatterFlick(DirectionToPile(), 0.5f);
             Check("S46", flicked && game.State == GameState.ScatterFlight, $"state={game.State}");
             phaseStart = Now;

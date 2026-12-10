@@ -12,6 +12,7 @@ namespace Jackstone
         [SerializeField] private float maxDistance = 50f;
 
         public int GrabCount { get; private set; }
+        public bool HasLayout { get; private set; }
         public int StoneCount { get { return stones != null ? stones.Length : 0; } }
         public int AvailableCount
         {
@@ -37,6 +38,8 @@ namespace Jackstone
         }
 
         private StoneView[] stones = Array.Empty<StoneView>();
+        private Vector3[] layoutPositions = Array.Empty<Vector3>();
+        private Quaternion[] layoutRotations = Array.Empty<Quaternion>();
 
         public void CacheStones()
         {
@@ -61,7 +64,64 @@ namespace Jackstone
                 }
             }
 
-            PlacePile();
+            if (HasLayout)
+            {
+                RestoreLayout();
+            }
+            else
+            {
+                PlacePile();
+            }
+        }
+
+        public void ClearLayout()
+        {
+            HasLayout = false;
+        }
+
+        public void CaptureLayout()
+        {
+            if (stones == null || stones.Length == 0)
+            {
+                return;
+            }
+
+            layoutPositions = new Vector3[stones.Length];
+            layoutRotations = new Quaternion[stones.Length];
+
+            for (int i = 0; i < stones.Length; i++)
+            {
+                if (stones[i] == null)
+                {
+                    continue;
+                }
+
+                layoutPositions[i] = stones[i].transform.position;
+                layoutRotations[i] = stones[i].transform.rotation;
+            }
+
+            HasLayout = true;
+            Debug.Log($"[Jacks] Scatter layout stored for the rest of the run, spread={AverageDistance():F2}");
+        }
+
+        public void RestoreLayout()
+        {
+            if (!HasLayout || stones == null || layoutPositions.Length != stones.Length)
+            {
+                PlacePile();
+                return;
+            }
+
+            for (int i = 0; i < stones.Length; i++)
+            {
+                if (stones[i] == null)
+                {
+                    continue;
+                }
+
+                stones[i].SetScatterPhysics(false);
+                stones[i].PlaceAt(layoutPositions[i], layoutRotations[i]);
+            }
         }
 
         public void PlacePile()
@@ -255,7 +315,7 @@ namespace Jackstone
 
                 away.Normalize();
                 float falloff = Mathf.Clamp01(1f - (stone.transform.position - origin).magnitude / 1.3f);
-                float magnitude = Mathf.Lerp(0.004f, 0.128f, Mathf.Clamp01(power01)) * pushStrength * (0.45f + falloff * 0.85f);
+                float magnitude = Mathf.Lerp(0.004f, 0.100f, Mathf.Clamp01(power01)) * pushStrength * (0.45f + falloff * 0.85f);
 
                 body.AddForce(away * magnitude + Vector3.up * magnitude * 0.35f, ForceMode.Impulse);
             }

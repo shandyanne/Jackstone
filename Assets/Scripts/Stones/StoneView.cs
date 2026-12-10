@@ -9,6 +9,8 @@ namespace Jackstone
         [SerializeField] private Rigidbody body;
         [SerializeField] private SphereCollider physicsCollider;
         [SerializeField] private float popDuration = 0.15f;
+        [SerializeField] private float shadowSize = 0.34f;
+        [SerializeField] private float shadowGroundY = 0.012f;
 
         public bool Available { get; private set; } = true;
 
@@ -189,6 +191,8 @@ namespace Jackstone
 
         private void Update()
         {
+            SyncShadow();
+
             if (!popping)
             {
                 return;
@@ -203,6 +207,24 @@ namespace Jackstone
             {
                 popping = false;
                 gameObject.SetActive(false);
+            }
+        }
+
+        private void SyncShadow()
+        {
+            if (shadow == null || !shadow.activeSelf)
+            {
+                return;
+            }
+
+            Vector3 position = transform.position;
+            shadow.transform.position = new Vector3(position.x, shadowGroundY, position.z);
+
+            Vector3 scale = shadow.transform.localScale;
+
+            if (!Mathf.Approximately(scale.x, shadowSize) || !Mathf.Approximately(scale.z, shadowSize))
+            {
+                shadow.transform.localScale = new Vector3(shadowSize, scale.y, shadowSize);
             }
         }
     }

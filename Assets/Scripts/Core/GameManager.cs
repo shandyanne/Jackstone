@@ -155,6 +155,12 @@ namespace Jackstone
             CurrentStageIndex = 0;
             lastRoundWon = false;
             runStartTime = Time.time;
+
+            if (stones != null)
+            {
+                stones.ClearLayout();
+            }
+
             PrepareStage();
             BeginScatterPhase();
 
@@ -197,7 +203,7 @@ namespace Jackstone
             }
 
             PrepareStage();
-            BeginScatterPhase();
+            ResumeRound();
 
             if (ui != null)
             {
@@ -215,7 +221,7 @@ namespace Jackstone
             }
 
             PrepareStage();
-            BeginScatterPhase();
+            ResumeRound();
 
             if (ui != null)
             {
@@ -236,7 +242,7 @@ namespace Jackstone
             CurrentStageIndex = Mathf.Clamp(index, 0, StageCount - 1);
             lastRoundWon = false;
             PrepareStage();
-            BeginScatterPhase();
+            ResumeRound();
 
             if (ui != null)
             {
@@ -244,6 +250,50 @@ namespace Jackstone
             }
 
             Debug.Log($"[Jacks] JumpToStage {CurrentStage.stageName}");
+        }
+
+        public void ScatterAgain()
+        {
+            if (stones != null)
+            {
+                stones.ClearLayout();
+            }
+
+            PrepareStage();
+            BeginScatterPhase();
+
+            if (ui != null)
+            {
+                ui.ShowHud();
+            }
+
+            Debug.Log($"[Jacks] New scatter for {CurrentStage?.stageName}");
+        }
+
+        private void ResumeRound()
+        {
+            if (ball != null)
+            {
+                ball.ResetToHand();
+
+                if (CurrentBall != null)
+                {
+                    ball.ApplyBall(CurrentBall);
+                }
+            }
+
+            SetState(GameState.Ready);
+
+            if (ui != null)
+            {
+                ui.SetGrabs(0, RequiredJacks);
+                ui.SetPower(0f);
+                ui.SetRating(string.Empty, Color.white);
+                ui.SetHint("hintReady");
+            }
+
+            float spread = stones != null ? stones.AverageDistance() : 0f;
+            Debug.Log($"[Jacks] Round {CurrentStage?.stageName} on the first scatter, spread={spread:F2}");
         }
 
         public void ShowProfile()
@@ -372,6 +422,7 @@ namespace Jackstone
             if (stones != null)
             {
                 stones.ClampAndFreeze();
+                stones.CaptureLayout();
             }
 
             if (ball != null)
@@ -539,7 +590,7 @@ namespace Jackstone
 
             float elapsed = roundStartTime > 0f ? Time.time - roundStartTime : 0f;
             int speedBonus = Mathf.Clamp(Mathf.RoundToInt(90f - elapsed * 30f), 0, 90);
-            int scatterBonus = ScatterRating * 10;
+            int scatterBonus = CurrentStageIndex == 0 ? ScatterRating * 10 : 0;
             Score += 100 + speedBonus + scatterBonus;
 
             if (Score > BestScore)

@@ -348,7 +348,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 176449859}
   shadow: {fileID: 1926552252}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &176449861
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -566,7 +570,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 370822655}
   shadow: {fileID: 1676645274}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &370822657
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -695,6 +703,8 @@ MonoBehaviour:
   cam: {fileID: 852646286}
   ball: {fileID: 964220387}
   stones: {fileID: 769168424}
+  ui: {fileID: 0}
+  aim: {fileID: 0}
   swipePixels: 110
   tapPixels: 26
   dragPixels: 10
@@ -841,6 +851,9 @@ MonoBehaviour:
   stones: {fileID: 769168424}
   ui: {fileID: 612599056}
   audio: {fileID: 612599055}
+  ballCatalog: {fileID: 0}
+  touchDistance: 0.34
+  scatterSettleSeconds: 2.4
 --- !u!4 &612599058
 Transform:
   m_ObjectHideFlags: 0
@@ -905,7 +918,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 641026875}
   shadow: {fileID: 265481723}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &641026877
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1493,7 +1510,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 951739027}
   shadow: {fileID: 2062328109}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &951739029
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1610,6 +1631,8 @@ MonoBehaviour:
   gravity: 9.81
   catchDuration: 0.22
   roundTimeout: 6
+  allowedBounces: 1
+  ballData: {fileID: 0}
 --- !u!54 &964220388
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1779,7 +1802,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 1238683558}
   shadow: {fileID: 744357894}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &1238683560
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1868,6 +1895,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1308250647}
   - component: {fileID: 1308250646}
+  - component: {fileID: 1308250648}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -1955,6 +1983,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1308250648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1308250645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1366384209
 GameObject:
   m_ObjectHideFlags: 0
@@ -2094,7 +2151,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 1527242014}
   shadow: {fileID: 848764612}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &1527242016
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2222,7 +2283,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 1561441247}
   shadow: {fileID: 1366384209}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &1561441249
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2350,7 +2415,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 1654992534}
   shadow: {fileID: 157311961}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &1654992536
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2568,7 +2637,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 1708264012}
   shadow: {fileID: 890097783}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &1708264014
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2696,7 +2769,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StoneView
   visual: {fileID: 1859491883}
   shadow: {fileID: 18073162}
+  body: {fileID: 0}
+  physicsCollider: {fileID: 0}
   popDuration: 0.15
+  shadowSize: 0.34
+  shadowGroundY: 0.012
 --- !u!135 &1859491885
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -3179,7 +3256,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.BlobShadow
   target: {fileID: 964220389}
   groundY: 0.012
-  baseScale: 0.55
+  baseScale: 0.36
   fadeHeight: 3
 --- !u!23 &2110325274
 MeshRenderer:
@@ -3248,7 +3325,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.012, z: -1.15}
-  m_LocalScale: {x: 0.62, y: 0.0025, z: 0.62}
+  m_LocalScale: {x: 0.36, y: 0.0025, z: 0.36}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

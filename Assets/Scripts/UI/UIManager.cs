@@ -239,6 +239,9 @@ namespace Jackstone
         {
             hudRoot = NewRoot("HUD", parent, null);
 
+            AddHudBar("HudBarTop", hudRoot.transform, true, 330f);
+            AddHudBar("HudBarBottom", hudRoot.transform, false, 170f);
+
             GameObject bar = new GameObject("PowerBar", typeof(RectTransform), typeof(Image));
             bar.transform.SetParent(hudRoot.transform, false);
             Place(bar.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 168f), new Vector2(700f, 26f));
@@ -279,6 +282,29 @@ namespace Jackstone
             ratingText = NewText("Rating", hudRoot.transform, 64, Color.white, TextAnchor.MiddleCenter);
             Place(ratingText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -352f), new Vector2(960f, 90f));
             ratingText.gameObject.SetActive(false);
+        }
+
+        public static readonly Color HudBackdrop = new Color(0.03f, 0.07f, 0.16f, 0.62f);
+
+        private static void AddHudBar(string name, Transform parent, bool top, float height)
+        {
+            GameObject bar = new GameObject(name, typeof(RectTransform), typeof(Image));
+            bar.transform.SetParent(parent, false);
+
+            RectTransform rect = bar.GetComponent<RectTransform>();
+
+            if (top)
+            {
+                Place(rect, new Vector2(0.5f, 1f), new Vector2(0f, -height * 0.5f), new Vector2(1080f, height));
+            }
+            else
+            {
+                Place(rect, new Vector2(0.5f, 0f), new Vector2(0f, height * 0.5f), new Vector2(1080f, height));
+            }
+
+            Image image = bar.GetComponent<Image>();
+            image.color = HudBackdrop;
+            image.raycastTarget = false;
         }
 
         public void SetPower(float value01)

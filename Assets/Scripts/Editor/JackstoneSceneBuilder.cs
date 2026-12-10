@@ -314,7 +314,7 @@ namespace Jackstone.EditorTools
             Bind(controller, "body", body);
             Bind(controller, "handAnchor", handAnchor);
 
-            GameObject shadow = MakeBlobShadow("BallShadow", ball.transform.position, 0.62f, blobMaterial);
+            GameObject shadow = MakeBlobShadow("BallShadow", ball.transform.position, 0.36f, blobMaterial);
             BlobShadow blob = shadow.AddComponent<BlobShadow>();
             Bind(blob, "target", ball.transform);
             return controller;
@@ -349,7 +349,7 @@ namespace Jackstone.EditorTools
                 collider.radius = 0.36f;
                 collider.isTrigger = true;
 
-                GameObject shadow = MakeBlobShadow($"JackShadow_{i + 1}", new Vector3(position.x, 0f, position.y), 0.64f, blobMaterial);
+                GameObject shadow = MakeBlobShadow($"JackShadow_{i + 1}", new Vector3(position.x, 0f, position.y), 0.34f, blobMaterial);
                 shadow.transform.SetParent(root.transform, false);
 
                 StoneView view = jack.AddComponent<StoneView>();

@@ -6,7 +6,7 @@ namespace Jackstone
     {
         [SerializeField] private Transform target;
         [SerializeField] private float groundY = 0.012f;
-        [SerializeField] private float baseScale = 0.55f;
+        [SerializeField] private float baseScale = 0.36f;
         [SerializeField] private float fadeHeight = 3f;
 
         private void LateUpdate()

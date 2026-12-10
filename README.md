@@ -9,18 +9,18 @@ An individual thematic mobile game for **MOBILE DEV 002 Advanced Mobile Applicat
 | Theme | Philippine Games and Sports |
 | Platform | Android (portrait), also runs in the Unity editor and on Windows |
 | Engine | Unity 6000.6.0f1, Universal Render Pipeline 17.6.0, Input System 1.20.0, uGUI 2.6.0 |
-| Build | 0.4.1 (Android version code 5), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
+| Build | 0.5.0 (Android version code 6), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
 | Application id | `com.mauricio.jackstone` |
 | Repository | https://github.com/shandyanne/Jackstone |
-| Branch and tag | `main`, tag `v0.4.1` (scatter phase and input fixes). Previous accepted builds: `v0.4`, `v0.3` (Week 13), `v0.2`, `v0.1` |
+| Branch and tag | `main`, tag `v0.5` (usability and accessibility). Previous accepted builds: `v0.4.1`, `v0.4`, `v0.3` (Week 13), `v0.2`, `v0.1` |
 
 ## What the game is
 
-Jackstone is the Filipino street game played with a small ball and ten jacks. Each round opens with
-a scatter: the player flicks the ball into the pile, and the jacks spread the way a real throw would
-spread them. Then the player tosses the ball, picks up jacks from the ground with one hand and
-catches the ball after one bounce. The game runs Ones, Twos, Threes and so on to Tens: round 1 asks
-for one jack, round 10 for all ten.
+Jackstone is the Filipino street game played with a small ball and ten jacks. A run opens with one
+scatter: the player lobs the ball into the pile, and the jacks spread the way a real throw would
+spread them. Those spots stay for the whole run; the player then tosses the ball, picks up jacks from
+the ground with one hand and catches the ball after one bounce. The game runs Ones, Twos, Threes and
+so on to Tens: round 1 asks for one jack, round 10 for all ten.
 
 ## How to install and run
 
@@ -46,7 +46,9 @@ rebuilt from the tracked source. This is listed again under known limitations.
 
 ## Rules
 
-- Ten rounds: Ones (1 jack) up to Tens (10 jacks). Each round: scatter, toss, grab that number, catch.
+- One scatter per run, at the start. Each round after it: toss, grab that number, catch - on the
+  spots the jacks landed on. A retry keeps the same spots; start a new run to throw again.
+- Ten rounds: Ones (1 jack) up to Tens (10 jacks).
 - The scatter is rated Mahina (weak), Ayos (good) or Mahusay! (great) from how widely the jacks land.
   A wide, even spread is easier to play; a tight clump is not.
 - A tap on a jack counts as the catch once the required number is in the hand, so the jacks lying
@@ -84,6 +86,7 @@ has no account, no network calls and no analytics. **RESET** in the profile pane
 - Tested in the editor at 1080x1920 and on desktop; on-device testing on a low-end phone is still open.
 - The sky is a flat camera colour rather than a skybox, and shadows are off for mobile cost.
 - The scatter uses real physics, so the same flick can land a few centimetres apart between runs.
+- A bad scatter stays for the whole run, which is the rule of the game but also a hard start.
 
 ## Credits
 
@@ -96,5 +99,7 @@ and in the Britannica entry on jacks.
 
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_13/` - Week 13 package (SA5, PT5, reflection) and
   its evidence, including the play-mode check log.
-- `docs/MAURICIO_Shandy_23-10039_Jackstone/Release_0.4/` - what the scatter phase does, with five
-  screenshots and the 41-check scatter log.
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Release_0.4/` - what the scatter phase does, with six
+  screenshots and the 59-check scatter log.
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_14/` - the usability and accessibility package (SA6,
+  PT6, reflection) with the measured audit log and four screenshots.

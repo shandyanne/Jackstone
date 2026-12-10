@@ -9,6 +9,10 @@
 | Repository | https://github.com/shandyanne/Jackstone, branch `main`, tag `v0.4.1` |
 | Previous builds | 0.4.0, tag `v0.4`; 0.3.0, tag `v0.3` |
 
+> **This note describes build 0.4.1.** From 0.5.0 the scatter happens once at the start of a run and
+> the jacks stay on the spots they landed on for all ten rounds; the Week 14 package documents that
+> rule and the accessibility work.
+
 ## 1. What this build adds
 
 Up to 0.3 every round started with the ten jacks already lying apart on the floor. That is not how
