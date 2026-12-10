@@ -1,0 +1,60 @@
+BUILD RECORD - WEEK 17 RELEASE CANDIDATE
+Jackstone 1.0.0-rc1
+=========================================================================
+
+repository          https://github.com/shandyanne/Jackstone
+branch              main
+release tag         v1.0.0-rc1 (annotated)
+source commit       5beeafcae8c3192bf2663b2d94bb60452cc769c3
+freeze commit       b23a76d (the v0.5 build plus the Week 15 package)
+built               2026-12-10 20:03 local, build time 514 s
+unity editor        6000.6.0f1
+urp                 17.6.0
+
+ARTEFACT
+
+file                Builds/J1_Jackstone_1.0.0-rc1.apk
+                    copied to Week_17/J1_Jackstone_1.0.0-rc1.apk
+bytes               44773592  (42.70 MB)
+md5                 99e7a86e9fb0f4ac1bea76e22562faa6
+entries             415
+root manifest       AndroidManifest.xml  present
+root dex            classes.dex          present
+bundle config       absent (this is an APK, not an .aab)
+native libs         lib/armeabi-v7a/libil2cpp.so, lib/arm64-v8a/libil2cpp.so
+
+PLAYER SETTINGS AT BUILD TIME
+
+productName         Jackstone
+bundleVersion       1.0.0-rc1
+version code        7
+application id      com.mauricio.jackstone
+company             Shandy Mauricio
+scripting backend   IL2CPP
+architectures       ARMv7, ARM64
+minimum sdk         AndroidApiLevel26
+orientation         portrait
+development build   off
+build app bundle    off
+scene               Assets/Scenes/Jackstone.unity
+
+BUILD REPORT
+
+result              Succeeded
+errors              0
+warnings            2  (URP terrain shaders that a phone build drops)
+total build size    550106374 bytes (intermediates and data, not the APK)
+wall clock          514 s
+
+WHAT WAS BUILT BEFORE THIS ONE
+
+The first attempt failed after 91 s with 25 compiler errors, all CS0246 on
+[MenuItem] and UnityEditor.Build, because the editor tooling lived in
+Assets/EditorTools, which Unity does not treat as editor-only. The folder is
+now Assets/Editor. See issue_disposition.md, DEF-17-01.
+
+NOT IN THE REPOSITORY
+
+No APK, AAB, build folder, library, log or keystore is versioned: *.apk, *.aab,
+Builds/, Logs/, Library/, Temp/ and .utmp/ are ignored. The artefact is
+identified by the md5 above.

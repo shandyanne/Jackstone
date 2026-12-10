@@ -106,3 +106,6 @@ and in the Britannica entry on jacks.
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_15/` - the AS3 milestone package: the milestone
   record and the reflection (markdown, HTML and PDF) with six screenshots and the scatter, profile
   and usability logs behind every number it quotes.
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_17/` - the release candidate: PT7, the technical
+  documentation, the user guide, the evidence index, the signed reflection, and the build, freeze,
+  readiness, issue and secret-scan evidence, with six release screenshots.
