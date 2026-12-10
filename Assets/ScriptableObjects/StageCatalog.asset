@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: StageCatalog
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StageCatalog
   stages:
-  - {fileID: 11400000, guid: 4097d9a6aeee15e449510b9183b5bb51, type: 2}
-  - {fileID: 11400000, guid: 7a0f78654a325de4ca63a1e3c8113646, type: 2}
-  - {fileID: 11400000, guid: 2e47366d551de0d40b5e9532bd7b995d, type: 2}
-  - {fileID: 11400000, guid: 5146eb87f1ac4f7489e794083e9f1ae7, type: 2}
-  - {fileID: 11400000, guid: ff0e52bb6b508ef47b011376499d79ca, type: 2}
-  - {fileID: 11400000, guid: 4a0c46b7869ea994eb53eac9dfcdf602, type: 2}
-  - {fileID: 11400000, guid: 0fdb16da4f0bd7b41b7112be3e13cce1, type: 2}
-  - {fileID: 11400000, guid: 567648e3d298cbf4bb3f731198418f5e, type: 2}
-  - {fileID: 11400000, guid: cb69e4c3f8ca71d43b050ffe631b5f5f, type: 2}
-  - {fileID: 11400000, guid: 2525a5fc6d560ca48b72f34cba1c674d, type: 2}
+  - {fileID: 11400000, guid: 8aed6abdd0b464e43831018afdc0096c, type: 2}
+  - {fileID: 11400000, guid: 92c82d942489fd843875062130cfe59b, type: 2}
+  - {fileID: 11400000, guid: 8ea0b3ad58e937045abc7a9407e5da67, type: 2}
+  - {fileID: 11400000, guid: 2bd8f00b18823154f80d03f5e6b23bce, type: 2}
+  - {fileID: 11400000, guid: 4067ff5d4a0f73d4ead42755a3278f22, type: 2}
+  - {fileID: 11400000, guid: 98dfb782d9d7f034f9a5ed071cc9b9e6, type: 2}
+  - {fileID: 11400000, guid: 9b35bd0248f299e468a09de4e1bc5769, type: 2}
+  - {fileID: 11400000, guid: 2c5fb260646980b4f947cccf141b1f01, type: 2}
+  - {fileID: 11400000, guid: 992f2d611d9451f4fbf2ec095db749d9, type: 2}
+  - {fileID: 11400000, guid: 083b5ac205e97924985fb27947752833, type: 2}

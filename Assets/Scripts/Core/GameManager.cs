@@ -5,7 +5,7 @@ namespace Jackstone
 {
     public class GameManager : MonoBehaviour
     {
-        public const string BestScoreKey = "Jackstone.BestScore";
+        public const string BestScoreKey = "Jacks.BestScore";
 
         public static GameManager Instance { get; private set; }
 
@@ -21,9 +21,8 @@ namespace Jackstone
         public int Score { get; private set; }
         public int BestScore { get; private set; }
         public int Misses { get; private set; }
-        public Language Language { get; private set; } = Language.Filipino;
         public bool CanGrab { get { return State == GameState.Toss || State == GameState.Pickup; } }
-        public int RequiredStones { get { return CurrentStage != null ? CurrentStage.requiredStones : 1; } }
+        public int RequiredJacks { get { return CurrentStage != null ? CurrentStage.requiredJacks : 1; } }
         public int GrabCount { get { return stones != null ? stones.GrabCount : 0; } }
         public int StageCount { get { return catalog != null ? catalog.Count : 0; } }
 
@@ -44,8 +43,8 @@ namespace Jackstone
 
             if (ball != null)
             {
-                ball.Bounced += OnBallBounced;
                 ball.ApexReached += OnBallApex;
+                ball.Grounded += OnBallGrounded;
                 ball.Lost += OnBallLost;
             }
 
@@ -54,7 +53,7 @@ namespace Jackstone
                 ui.ShowMenu(BestScore);
             }
 
-            Debug.Log($"[Jackstone] Ready. Best={BestScore} stages={StageCount}");
+            Debug.Log($"[Jacks] Ready. Best={BestScore} rounds={StageCount}");
         }
 
         private void OnDisable()
@@ -64,8 +63,8 @@ namespace Jackstone
                 return;
             }
 
-            ball.Bounced -= OnBallBounced;
             ball.ApexReached -= OnBallApex;
+            ball.Grounded -= OnBallGrounded;
             ball.Lost -= OnBallLost;
         }
 
@@ -93,7 +92,7 @@ namespace Jackstone
 
             if (ui != null)
             {
-                ui.SetGrabs(0, RequiredStones);
+                ui.SetGrabs(0, RequiredJacks);
                 ui.SetHint("hintGrab");
             }
 
@@ -112,11 +111,11 @@ namespace Jackstone
                 return;
             }
 
-            ui.SetGrabs(count, RequiredStones);
+            ui.SetGrabs(count, RequiredJacks);
 
-            if (count >= RequiredStones)
+            if (count >= RequiredJacks)
             {
-                ui.SetHint("hintHold");
+                ui.SetHint("hintCatch");
             }
         }
 
@@ -135,7 +134,7 @@ namespace Jackstone
                 ui.SetHint("hintReady");
             }
 
-            Debug.Log("[Jackstone] GameStart");
+            Debug.Log("[Jacks] GameStart");
         }
 
         public void Advance()
@@ -156,7 +155,7 @@ namespace Jackstone
             if (CurrentStageIndex >= StageCount)
             {
                 SetState(GameState.GameComplete);
-                Debug.Log($"[Jackstone] GameComplete score={Score} best={BestScore} misses={Misses}");
+                Debug.Log($"[Jacks] GameComplete score={Score} best={BestScore} misses={Misses}");
 
                 if (ui != null)
                 {
@@ -175,7 +174,7 @@ namespace Jackstone
                 ui.SetHint("hintReady");
             }
 
-            Debug.Log($"[Jackstone] Stage {CurrentStage.stageNumber} {CurrentStage.filipinoName}");
+            Debug.Log($"[Jacks] Round {CurrentStage.stageNumber} {CurrentStage.stageName}");
         }
 
         public void Retry()
@@ -194,14 +193,14 @@ namespace Jackstone
                 ui.SetHint("hintReady");
             }
 
-            Debug.Log($"[Jackstone] Retry stage {CurrentStage.filipinoName}");
+            Debug.Log($"[Jacks] Retry round {CurrentStage.stageName}");
         }
 
         public void JumpToStage(int index)
         {
             if (catalog == null || StageCount == 0)
             {
-                Debug.LogError("[Jackstone] JumpToStage without a stage catalog");
+                Debug.LogError("[Jacks] JumpToStage without a stage catalog");
                 return;
             }
 
@@ -216,10 +215,10 @@ namespace Jackstone
                 ui.SetHint("hintReady");
             }
 
-            Debug.Log($"[Jackstone] JumpToStage {CurrentStage.filipinoName}");
+            Debug.Log($"[Jacks] JumpToStage {CurrentStage.stageName}");
         }
 
-        public void FailRound(string reason)
+        public void FailRound(string reasonKey)
         {
             if (State == GameState.Result || State == GameState.GameComplete)
             {
@@ -229,7 +228,10 @@ namespace Jackstone
             lastRoundWon = false;
             Misses++;
             Score = Mathf.Max(0, Score - 25);
-            Debug.Log($"[Jackstone] RoundFail reason={reason} grabbed={GrabCount}/{RequiredStones} misses={Misses}");
+            string reason = reasonKey == "early"
+                ? $"Caught too early - you need {RequiredJacks} jacks"
+                : Strings.Get(reasonKey);
+            Debug.Log($"[Jacks] RoundFail reason={reasonKey} grabbed={GrabCount}/{RequiredJacks} misses={Misses}");
 
             if (audio != null)
             {
@@ -246,16 +248,20 @@ namespace Jackstone
             StartCoroutine(ReturnBallAfter(0.7f));
         }
 
-        public void ToggleLanguage()
+        public void TryCatch()
         {
-            Language = Language == Language.Filipino ? Language.English : Language.Filipino;
-
-            if (ui != null)
+            if (State != GameState.Toss && State != GameState.Pickup)
             {
-                ui.RefreshLanguage();
+                return;
             }
 
-            Debug.Log($"[Jackstone] Language={Language}");
+            if (GrabCount >= RequiredJacks)
+            {
+                WinRound();
+                return;
+            }
+
+            FailRound("early");
         }
 
         private void OnBallApex()
@@ -276,34 +282,14 @@ namespace Jackstone
             }
         }
 
-        private void OnBallBounced(int index)
+        private void OnBallGrounded()
         {
             if (State != GameState.Toss && State != GameState.Pickup)
             {
                 return;
             }
 
-            if (audio != null)
-            {
-                audio.Play(Sfx.Bounce, index == 1 ? 1f : 0.8f);
-            }
-
-            if (index == 1 && GrabCount >= RequiredStones)
-            {
-                WinRound();
-                return;
-            }
-
-            if (index >= 2)
-            {
-                FailRound(GrabCount < RequiredStones ? "wrongCount" : "timeout");
-                return;
-            }
-
-            if (ui != null)
-            {
-                ui.SetHint("hintShort");
-            }
+            FailRound("bounced");
         }
 
         private void WinRound()
@@ -332,7 +318,7 @@ namespace Jackstone
                 audio.Play(Sfx.Win);
             }
 
-            Debug.Log($"[Jackstone] StageClear {CurrentStage.filipinoName} time={elapsed:F2}s bonus={speedBonus} score={Score} best={BestScore}");
+            Debug.Log($"[Jacks] RoundClear {CurrentStage.stageName} time={elapsed:F2}s bonus={speedBonus} score={Score} best={BestScore}");
             SetState(GameState.Result);
 
             if (ui != null)
@@ -357,7 +343,7 @@ namespace Jackstone
 
             if (CurrentStage == null)
             {
-                Debug.LogError("[Jackstone] No stage catalog or stage data");
+                Debug.LogError("[Jacks] No stage catalog or stage data");
                 return;
             }
 
@@ -374,16 +360,16 @@ namespace Jackstone
 
             if (ui != null)
             {
-                ui.SetStage(CurrentStage, 0, CurrentStage.requiredStones, Score, BestScore);
+                ui.SetStage(CurrentStage, 0, CurrentStage.requiredJacks, Score, BestScore);
             }
 
-            Debug.Log($"[Jackstone] Stage {CurrentStage.stageNumber} {CurrentStage.filipinoName} needs {CurrentStage.requiredStones}");
+            Debug.Log($"[Jacks] Round {CurrentStage.stageNumber} {CurrentStage.stageName} needs {CurrentStage.requiredJacks}");
         }
 
         private void SetState(GameState next)
         {
             State = next;
-            Debug.Log($"[Jackstone] State -> {next}");
+            Debug.Log($"[Jacks] State -> {next}");
         }
     }
 }

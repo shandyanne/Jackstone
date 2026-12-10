@@ -6,10 +6,10 @@ namespace Jackstone
     public class StageData : ScriptableObject
     {
         public int stageNumber = 1;
-        public string filipinoName = "Isahan";
-        public string englishName = "Ones";
-        public int requiredStones = 1;
-        public float tossSpeed = 7f;
-        public float bounceHeight = 0.75f;
+        public string stageName = "Ones";
+        public int requiredJacks = 1;
+        [Tooltip("Gravity multiplier. Lower values give more airtime for bigger pick-ups.")]
+        public float gravityScale = 1f;
+        public float tossApex = 2.35f;
     }
 }

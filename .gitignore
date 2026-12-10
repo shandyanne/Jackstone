@@ -34,3 +34,6 @@ sysinfo.txt
 *.apk
 *.aab
 *.unitypackage
+
+# Verification screenshots
+/Assets/Screenshots/

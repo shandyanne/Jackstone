@@ -10,11 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b46e0c42ab4f3504fa36bf3686d22eb5, type: 3}
-  m_Name: Tatluhan
+  m_Name: Eights
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StageData
-  stageNumber: 3
-  filipinoName: Tatluhan
-  englishName: Threes
-  requiredStones: 3
-  tossSpeed: 6.6888885
-  bounceHeight: 0.78333336
+  stageNumber: 8
+  stageName: Eights
+  requiredJacks: 8
+  gravityScale: 0.45555556
+  tossApex: 2.35

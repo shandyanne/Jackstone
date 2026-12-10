@@ -39,7 +39,7 @@ namespace Jackstone
         public void CacheStones()
         {
             stones = FindObjectsByType<StoneView>(FindObjectsInactive.Include);
-            Debug.Log($"[Jackstone] Cached {stones.Length} stones");
+            Debug.Log($"[Jacks] Cached {stones.Length} jacks");
         }
 
         public void ResetAll()
@@ -77,12 +77,6 @@ namespace Jackstone
                 return false;
             }
 
-            if (GrabCount >= game.RequiredStones)
-            {
-                Debug.Log("[Jackstone] Grab rejected: target already reached");
-                return false;
-            }
-
             Ray ray = cam.ScreenPointToRay(screenPosition);
 
             if (!Physics.Raycast(ray, out RaycastHit hit, maxDistance, ~0, QueryTriggerInteraction.Collide))
@@ -92,14 +86,25 @@ namespace Jackstone
 
             StoneView stone = hit.collider.GetComponentInParent<StoneView>();
 
-            if (stone == null || !stone.Available)
+            if (stone == null)
             {
                 return false;
             }
 
+            if (!stone.Available)
+            {
+                return true;
+            }
+
+            if (GrabCount >= game.RequiredJacks)
+            {
+                Debug.Log("[Jacks] Grab rejected: target already reached");
+                return true;
+            }
+
             stone.Grab();
             GrabCount++;
-            Debug.Log($"[Jackstone] Grabbed {GrabCount}/{game.RequiredStones} ({stone.name})");
+            Debug.Log($"[Jacks] Grabbed {GrabCount}/{game.RequiredJacks} ({stone.name})");
             game.RegisterGrab(GrabCount);
             return true;
         }

@@ -36,7 +36,7 @@ Build one portrait, touch-first URP scene with the complete Jackstone loop — s
 - [x] 3. Write `GameState`, `GameManager`, `BallController`, `PointerInput`, `StoneView` and `StoneSelector` with `Debug.Log` on every state change and bounce [depends: 2]
 - [x] 4. Write `UIManager`, `Strings`, `AudioManager` and `SfxSynth`; HUD shows stage name, target count, grabs, score and hint [depends: 3]
 - [x] 5. Build `Jackstone.unity` with the builder script — ground, 45–60° camera, shadowless light, ball at hand anchor, ten scattered stones with enlarged trigger colliders, blob shadows, manager wiring — remove the Global Volume, turn off main-light shadows in `Mobile_RPAsset`, save and add to build settings [depends: 1,2,3,4]
-- [ ] 6. Play-mode verification, fix what fails, then commit the feature and push to `https://github.com/shandyanne/Jackstone.git` on `main` [depends: 5]
+- [x] 6. Play-mode verification, fix what fails, then commit the feature and push to `https://github.com/shandyanne/Jackstone.git` on `main` [depends: 5]
 
 ## Verify
 - Compile: `check_compile_errors` reports no errors after the scripts and builder are in place.

@@ -14,19 +14,13 @@ namespace Jackstone.EditorTools
         private const string CatalogPath = "Assets/ScriptableObjects/StageCatalog.asset";
         private const float BallAnchorY = 0.65f;
 
-        private static readonly string[] FilipinoNames =
-        {
-            "Isahan", "Dalawahan", "Tatluhan", "Apatan", "Limahan",
-            "Animahan", "Pitohan", "Walohan", "Siyaman", "Sampuan"
-        };
-
-        private static readonly string[] EnglishNames =
+        private static readonly string[] StageNames =
         {
             "Ones", "Twos", "Threes", "Fours", "Fives",
             "Sixes", "Sevens", "Eights", "Nines", "Tens"
         };
 
-        private static readonly Vector2[] StonePositions =
+        private static readonly Vector2[] JackPositions =
         {
             new Vector2(-0.55f, 1.05f),
             new Vector2(0.05f, 1.30f),
@@ -55,15 +49,22 @@ namespace Jackstone.EditorTools
 
             EnsureFolders();
             StageCatalog catalog = CreateStages();
-            Material groundMaterial = CreateSolidMaterial("Assets/Materials/Mat_Ground.mat", new Color(0.46f, 0.31f, 0.21f));
-            Material stoneMaterial = CreateSolidMaterial("Assets/Materials/Mat_Stone.mat", new Color(0.68f, 0.66f, 0.60f));
-            Material ballMaterial = CreateSolidMaterial("Assets/Materials/Mat_Ball.mat", new Color(0.93f, 0.36f, 0.24f));
+            Material groundMaterial = CreateSolidMaterial("Assets/Materials/Mat_Ground.mat", new Color(0.44f, 0.27f, 0.16f), 0.25f);
+            Material ballMaterial = CreateSolidMaterial("Assets/Materials/Mat_Ball.mat", new Color(0.10f, 0.38f, 0.95f), 0.4f);
+            Material[] jackMaterials =
+            {
+                CreateSolidMaterial("Assets/Materials/Mat_JackBlue.mat", new Color(0.16f, 0.47f, 0.95f), 0.45f),
+                CreateSolidMaterial("Assets/Materials/Mat_JackGreen.mat", new Color(0.15f, 0.72f, 0.38f), 0.45f),
+                CreateSolidMaterial("Assets/Materials/Mat_JackRed.mat", new Color(0.88f, 0.22f, 0.20f), 0.45f),
+                CreateSolidMaterial("Assets/Materials/Mat_JackYellow.mat", new Color(0.97f, 0.82f, 0.18f), 0.45f)
+            };
             Material blobMaterial = CreateBlobMaterial("Assets/Materials/Mat_BlobShadow.mat");
             PhysicsMaterial bounceMaterial = CreateBounceMaterial();
+            Mesh jackMesh = CreateJackMesh();
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.55f, 0.50f, 0.44f);
+            RenderSettings.ambientLight = new Color(0.50f, 0.58f, 0.72f);
             RenderSettings.fog = false;
 
             Camera camera = BuildCamera();
@@ -71,8 +72,8 @@ namespace Jackstone.EditorTools
             BuildGround(groundMaterial);
             Transform handAnchor = BuildHandAnchor();
             BallController ball = BuildBall(handAnchor, ballMaterial, bounceMaterial, blobMaterial);
-            StoneSelector stones = BuildStones(stoneMaterial, blobMaterial);
-            BuildManagers(catalog, camera, ball, stones);
+            StoneSelector jacks = BuildJacks(jackMesh, jackMaterials, blobMaterial);
+            BuildManagers(catalog, camera, ball, jacks);
             BuildEventSystem();
             ConfigureRenderPipeline();
 
@@ -80,14 +81,14 @@ namespace Jackstone.EditorTools
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
             {
-                Debug.LogError($"[Jackstone] Could not save scene at {ScenePath}");
+                Debug.LogError($"[Jacks] Could not save scene at {ScenePath}");
                 return;
             }
 
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[Jackstone] Scene built and saved at {ScenePath} with {catalog.Count} stages.");
+            Debug.Log($"[Jacks] Scene built and saved at {ScenePath} with {catalog.Count} rounds.");
         }
 
         private static void EnsureFolders()
@@ -95,6 +96,7 @@ namespace Jackstone.EditorTools
             CreateFolder("Assets", "ScriptableObjects");
             CreateFolder("Assets/ScriptableObjects", "Stages");
             CreateFolder("Assets", "Materials");
+            CreateFolder("Assets", "Meshes");
             CreateFolder("Assets", "Scenes");
         }
 
@@ -110,9 +112,25 @@ namespace Jackstone.EditorTools
         {
             List<StageData> stages = new List<StageData>();
 
-            for (int i = 0; i < FilipinoNames.Length; i++)
+            string[] legacyNames =
             {
-                string path = $"Assets/ScriptableObjects/Stages/{FilipinoNames[i]}.asset";
+                "Isahan", "Dalawahan", "Tatluhan", "Apatan", "Limahan",
+                "Animahan", "Pitohan", "Walohan", "Siyaman", "Sampuan"
+            };
+
+            for (int i = 0; i < legacyNames.Length; i++)
+            {
+                string legacyPath = $"Assets/ScriptableObjects/Stages/{legacyNames[i]}.asset";
+
+                if (AssetDatabase.LoadAssetAtPath<StageData>(legacyPath) != null)
+                {
+                    AssetDatabase.DeleteAsset(legacyPath);
+                }
+            }
+
+            for (int i = 0; i < StageNames.Length; i++)
+            {
+                string path = $"Assets/ScriptableObjects/Stages/{StageNames[i]}.asset";
                 StageData stage = AssetDatabase.LoadAssetAtPath<StageData>(path);
 
                 if (stage == null)
@@ -123,11 +141,10 @@ namespace Jackstone.EditorTools
 
                 float t = i / 9f;
                 stage.stageNumber = i + 1;
-                stage.filipinoName = FilipinoNames[i];
-                stage.englishName = EnglishNames[i];
-                stage.requiredStones = i + 1;
-                stage.tossSpeed = Mathf.Lerp(7.2f, 4.9f, t);
-                stage.bounceHeight = Mathf.Lerp(0.85f, 0.55f, t);
+                stage.stageName = StageNames[i];
+                stage.requiredJacks = i + 1;
+                stage.gravityScale = Mathf.Lerp(1f, 0.3f, t);
+                stage.tossApex = 2.35f;
                 EditorUtility.SetDirty(stage);
                 stages.Add(stage);
             }
@@ -145,7 +162,7 @@ namespace Jackstone.EditorTools
             return catalog;
         }
 
-        private static Material CreateSolidMaterial(string path, Color color)
+        private static Material CreateSolidMaterial(string path, Color color, float smoothness = 0.1f)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
 
@@ -169,7 +186,7 @@ namespace Jackstone.EditorTools
 
             material.SetColor("_BaseColor", color);
             material.SetColor("_Color", color);
-            material.SetFloat("_Smoothness", 0.1f);
+            material.SetFloat("_Smoothness", smoothness);
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -242,7 +259,7 @@ namespace Jackstone.EditorTools
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 40f;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.87f, 0.68f, 0.48f);
+            camera.backgroundColor = new Color(0.33f, 0.58f, 0.92f);
             camera.allowHDR = false;
             camera.allowMSAA = false;
             return camera;
@@ -289,7 +306,7 @@ namespace Jackstone.EditorTools
 
             Rigidbody body = ball.AddComponent<Rigidbody>();
             body.mass = 0.2f;
-            body.useGravity = true;
+            body.useGravity = false;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
@@ -303,42 +320,99 @@ namespace Jackstone.EditorTools
             return controller;
         }
 
-        private static StoneSelector BuildStones(Material stoneMaterial, Material blobMaterial)
+        private static StoneSelector BuildJacks(Mesh jackMesh, Material[] jackMaterials, Material blobMaterial)
         {
-            GameObject root = new GameObject("Stones");
-            float[] scaleJitter = { 1.00f, 0.92f, 1.06f, 0.96f, 1.02f, 0.90f, 1.04f, 0.98f, 0.94f, 1.08f };
+            GameObject root = new GameObject("Jacks");
 
-            for (int i = 0; i < StonePositions.Length; i++)
+            for (int i = 0; i < JackPositions.Length; i++)
             {
-                Vector2 position = StonePositions[i];
-                GameObject stone = new GameObject($"Stone_{i + 1}");
-                stone.transform.SetParent(root.transform, false);
-                stone.transform.position = new Vector3(position.x, 0.13f, position.y);
-                stone.transform.rotation = Quaternion.Euler(0f, i * 37f, 0f);
+                Vector2 position = JackPositions[i];
+                GameObject jack = new GameObject($"Jack_{i + 1}");
+                jack.transform.SetParent(root.transform, false);
 
-                SphereCollider collider = stone.AddComponent<SphereCollider>();
+                Quaternion rotation = Quaternion.Euler(
+                    Mathf.Lerp(18f, 52f, (i % 4) / 3f),
+                    i * 41f,
+                    Mathf.Lerp(8f, 36f, (i % 3) / 2f));
+                jack.transform.rotation = rotation;
+                jack.transform.position = new Vector3(position.x, RestingHeight(rotation), position.y);
+
+                MeshFilter filter = jack.AddComponent<MeshFilter>();
+                filter.sharedMesh = jackMesh;
+
+                MeshRenderer renderer = jack.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = jackMaterials[i % jackMaterials.Length];
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+
+                SphereCollider collider = jack.AddComponent<SphereCollider>();
                 collider.radius = 0.36f;
                 collider.isTrigger = true;
 
-                GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                visual.name = "Visual";
-                Object.DestroyImmediate(visual.GetComponent<Collider>());
-                visual.transform.SetParent(stone.transform, false);
-                visual.transform.localPosition = Vector3.zero;
-                float size = 0.36f * scaleJitter[i];
-                visual.transform.localScale = new Vector3(size, size * 0.62f, size);
-                visual.GetComponent<MeshRenderer>().sharedMaterial = stoneMaterial;
-
-                StoneView view = stone.AddComponent<StoneView>();
-                Bind(view, "visual", visual.transform);
-
-                string shadowName = $"StoneShadow_{i + 1}";
-                GameObject shadow = MakeBlobShadow(shadowName, new Vector3(position.x, 0f, position.y), 0.56f, blobMaterial);
+                GameObject shadow = MakeBlobShadow($"JackShadow_{i + 1}", new Vector3(position.x, 0f, position.y), 0.64f, blobMaterial);
                 shadow.transform.SetParent(root.transform, false);
+
+                StoneView view = jack.AddComponent<StoneView>();
+                Bind(view, "visual", jack.transform);
+                Bind(view, "shadow", shadow);
             }
 
-            StoneSelector selector = root.AddComponent<StoneSelector>();
-            return selector;
+            return root.AddComponent<StoneSelector>();
+        }
+
+        private static float RestingHeight(Quaternion rotation)
+        {
+            const float reach = 0.195f;
+            float dotX = Mathf.Abs(Vector3.Dot(rotation * Vector3.right, Vector3.up));
+            float dotY = Mathf.Abs(Vector3.Dot(rotation * Vector3.up, Vector3.up));
+            float dotZ = Mathf.Abs(Vector3.Dot(rotation * Vector3.forward, Vector3.up));
+            return reach * Mathf.Max(dotX, Mathf.Max(dotY, dotZ)) + 0.005f;
+        }
+
+        private static Mesh CreateJackMesh()
+        {
+            const string path = "Assets/Meshes/JackMesh.asset";
+            Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            List<CombineInstance> parts = new List<CombineInstance>();
+            Vector3 armScale = new Vector3(0.07f, 0.115f, 0.07f);
+            AddPart(parts, PrimitiveType.Cylinder, Vector3.zero, Quaternion.identity, armScale);
+            AddPart(parts, PrimitiveType.Cylinder, Vector3.zero, Quaternion.Euler(0f, 0f, 90f), armScale);
+            AddPart(parts, PrimitiveType.Cylinder, Vector3.zero, Quaternion.Euler(90f, 0f, 0f), armScale);
+
+            Vector3 knobScale = Vector3.one * 0.10f;
+
+            for (int axis = 0; axis < 3; axis++)
+            {
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    Vector3 offset = Vector3.zero;
+                    offset[axis] = sign * 0.145f;
+                    AddPart(parts, PrimitiveType.Sphere, offset, Quaternion.identity, knobScale);
+                }
+            }
+
+            Mesh mesh = new Mesh { name = "JackMesh" };
+            mesh.CombineMeshes(parts.ToArray(), true, true);
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        private static void AddPart(List<CombineInstance> parts, PrimitiveType type, Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            GameObject temp = GameObject.CreatePrimitive(type);
+            parts.Add(new CombineInstance
+            {
+                mesh = temp.GetComponent<MeshFilter>().sharedMesh,
+                transform = Matrix4x4.TRS(position, rotation, scale)
+            });
+            Object.DestroyImmediate(temp);
         }
 
         private static GameObject MakeBlobShadow(string name, Vector3 position, float size, Material material)

@@ -22,14 +22,12 @@ namespace Jackstone
         private Text menuSubtitle;
         private Text menuBestText;
         private Text playLabel;
-        private Text langLabel;
         private Text resultTitle;
         private Text resultReason;
         private Text resultScoreText;
         private Text nextLabel;
         private Button playButton;
         private Button nextButton;
-        private Button langButton;
 
         private StageData currentStage;
         private int currentGrabs;
@@ -38,7 +36,7 @@ namespace Jackstone
         private int currentBest;
         private string currentHintKey = "hintReady";
         private bool lastResultWon;
-        private string lastReasonKey = string.Empty;
+        private string lastReason = string.Empty;
         private int lastResultScore;
         private int lastResultBest;
         private bool complete;
@@ -62,7 +60,7 @@ namespace Jackstone
             if (resultRoot != null) resultRoot.SetActive(false);
             if (menuRoot != null) menuRoot.SetActive(true);
 
-            ApplyLanguage();
+            ApplyText();
         }
 
         public void ShowHud()
@@ -73,7 +71,7 @@ namespace Jackstone
             if (resultRoot != null) resultRoot.SetActive(false);
             if (hudRoot != null) hudRoot.SetActive(true);
 
-            ApplyLanguage();
+            ApplyText();
         }
 
         public void SetStage(StageData stage, int grabs, int required, int score, int best)
@@ -83,7 +81,7 @@ namespace Jackstone
             currentRequired = required;
             currentScore = score;
             currentBest = best;
-            ApplyLanguage();
+            ApplyText();
         }
 
         public void SetGrabs(int grabs, int required)
@@ -93,7 +91,7 @@ namespace Jackstone
 
             if (countText != null)
             {
-                countText.text = $"{Strings.Get("grab", LanguageOf())} {grabs}/{required}";
+                countText.text = $"{Strings.Get("grab")} {grabs}/{required}";
             }
         }
 
@@ -103,23 +101,25 @@ namespace Jackstone
 
             if (hintText != null)
             {
-                hintText.text = Strings.Get(key, LanguageOf());
+                hintText.text = Strings.Get(key);
             }
         }
 
-        public void ShowResult(bool won, string reasonKey, int score, int best)
+        public void ShowResult(bool won, string reason, int score, int best)
         {
             lastResultWon = won;
-            lastReasonKey = reasonKey;
+            lastReason = reason;
             lastResultScore = score;
             lastResultBest = best;
+            currentScore = score;
+            currentBest = best;
             complete = false;
 
             if (menuRoot != null) menuRoot.SetActive(false);
             if (hudRoot != null) hudRoot.SetActive(true);
             if (resultRoot != null) resultRoot.SetActive(true);
 
-            ApplyLanguage();
+            ApplyText();
         }
 
         public void ShowComplete(int score, int best)
@@ -127,66 +127,53 @@ namespace Jackstone
             complete = true;
             lastResultScore = score;
             lastResultBest = best;
+            currentScore = score;
+            currentBest = best;
 
             if (menuRoot != null) menuRoot.SetActive(false);
             if (hudRoot != null) hudRoot.SetActive(true);
             if (resultRoot != null) resultRoot.SetActive(true);
 
-            ApplyLanguage();
+            ApplyText();
         }
 
-        public void RefreshLanguage()
+        private void ApplyText()
         {
-            ApplyLanguage();
-            Debug.Log($"[Jackstone] UI language={LanguageOf()}");
-        }
-
-        private Language LanguageOf()
-        {
-            return game != null ? game.Language : Language.Filipino;
-        }
-
-        private void ApplyLanguage()
-        {
-            Language language = LanguageOf();
-
-            if (menuTitle != null) menuTitle.text = Strings.Get("title", language);
-            if (menuSubtitle != null) menuSubtitle.text = Strings.Get("subtitle", language);
-            if (playLabel != null) playLabel.text = Strings.Get("play", language);
-            if (langLabel != null) langLabel.text = Strings.Get("lang", language);
-            if (menuBestText != null) menuBestText.text = $"{Strings.Get("best", language)} {currentBest}";
+            if (menuTitle != null) menuTitle.text = Strings.Get("title");
+            if (menuSubtitle != null) menuSubtitle.text = Strings.Get("subtitle");
+            if (playLabel != null) playLabel.text = Strings.Get("play");
+            if (menuBestText != null) menuBestText.text = $"{Strings.Get("best")} {currentBest}";
 
             if (stageText != null && currentStage != null)
             {
-                string name = language == Language.Filipino ? currentStage.filipinoName : currentStage.englishName;
-                stageText.text = $"{currentStage.stageNumber} \u00b7 {name.ToUpperInvariant()}";
+                stageText.text = $"{currentStage.stageNumber} \u00b7 {currentStage.stageName.ToUpperInvariant()}";
             }
 
-            if (countText != null) countText.text = $"{Strings.Get("grab", language)} {currentGrabs}/{currentRequired}";
-            if (scoreText != null) scoreText.text = $"{Strings.Get("score", language)} {currentScore}";
-            if (bestText != null) bestText.text = $"{Strings.Get("best", language)} {currentBest}";
-            if (hintText != null) hintText.text = Strings.Get(currentHintKey, language);
+            if (countText != null) countText.text = $"{Strings.Get("grab")} {currentGrabs}/{currentRequired}";
+            if (scoreText != null) scoreText.text = $"{Strings.Get("score")} {currentScore}";
+            if (bestText != null) bestText.text = $"{Strings.Get("best")} {currentBest}";
+            if (hintText != null) hintText.text = Strings.Get(currentHintKey);
 
             if (resultTitle != null)
             {
                 resultTitle.text = complete
-                    ? Strings.Get("complete", language)
-                    : Strings.Get(lastResultWon ? "clear" : "fail", language);
+                    ? Strings.Get("complete")
+                    : Strings.Get(lastResultWon ? "clear" : "fail");
             }
 
             if (resultReason != null)
             {
-                resultReason.text = lastReasonKey.Length > 0 ? Strings.Get(lastReasonKey, language) : string.Empty;
+                resultReason.text = lastReason;
             }
 
             if (nextLabel != null)
             {
-                nextLabel.text = Strings.Get(complete ? "playAgain" : (lastResultWon ? "next" : "retry"), language);
+                nextLabel.text = Strings.Get(complete ? "playAgain" : (lastResultWon ? "next" : "retry"));
             }
 
             if (resultScoreText != null)
             {
-                resultScoreText.text = $"{Strings.Get("score", language)} {lastResultScore}    {Strings.Get("best", language)} {lastResultBest}";
+                resultScoreText.text = $"{Strings.Get("score")} {lastResultScore}    {Strings.Get("best")} {lastResultBest}";
             }
         }
 
@@ -213,7 +200,7 @@ namespace Jackstone
             BuildHud(canvasGo.transform);
             BuildMenu(canvasGo.transform);
             BuildResult(canvasGo.transform);
-            ApplyLanguage();
+            ApplyText();
         }
 
         private void EnsureEventSystem()
@@ -231,63 +218,52 @@ namespace Jackstone
         {
             hudRoot = NewRoot("HUD", parent, null);
 
-            stageText = NewText("Stage", hudRoot.transform, 54, new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleCenter);
+            stageText = NewText("Stage", hudRoot.transform, 54, new Color(0.92f, 0.97f, 1f), TextAnchor.MiddleCenter);
             Place(stageText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(960f, 90f));
 
-            countText = NewText("Count", hudRoot.transform, 48, new Color(1f, 0.82f, 0.35f), TextAnchor.MiddleCenter);
+            countText = NewText("Count", hudRoot.transform, 48, new Color(1f, 0.86f, 0.4f), TextAnchor.MiddleCenter);
             Place(countText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -182f), new Vector2(960f, 70f));
 
             hintText = NewText("Hint", hudRoot.transform, 38, new Color(1f, 1f, 1f, 0.9f), TextAnchor.MiddleCenter);
             Place(hintText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -262f), new Vector2(960f, 100f));
 
-            scoreText = NewText("Score", hudRoot.transform, 40, new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleLeft);
+            scoreText = NewText("Score", hudRoot.transform, 40, new Color(0.92f, 0.97f, 1f), TextAnchor.MiddleLeft);
             Place(scoreText.rectTransform, new Vector2(0f, 0f), new Vector2(40f, 90f), new Vector2(480f, 60f));
             scoreText.rectTransform.pivot = new Vector2(0f, 0.5f);
 
-            bestText = NewText("Best", hudRoot.transform, 40, new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleRight);
+            bestText = NewText("Best", hudRoot.transform, 40, new Color(0.92f, 0.97f, 1f), TextAnchor.MiddleRight);
             Place(bestText.rectTransform, new Vector2(1f, 0f), new Vector2(-40f, 90f), new Vector2(480f, 60f));
             bestText.rectTransform.pivot = new Vector2(1f, 0.5f);
         }
 
         private void BuildMenu(Transform parent)
         {
-            menuRoot = NewRoot("Menu", parent, new Color(0.09f, 0.06f, 0.05f, 0.86f));
+            menuRoot = NewRoot("Menu", parent, new Color(0.03f, 0.07f, 0.16f, 0.9f));
 
-            menuTitle = NewText("Title", menuRoot.transform, 108, new Color(1f, 0.78f, 0.32f), TextAnchor.MiddleCenter);
+            menuTitle = NewText("Title", menuRoot.transform, 108, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter);
             Place(menuTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 330f), new Vector2(1000f, 150f));
 
-            menuSubtitle = NewText("Subtitle", menuRoot.transform, 40, new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleCenter);
+            menuSubtitle = NewText("Subtitle", menuRoot.transform, 40, new Color(0.9f, 0.96f, 1f), TextAnchor.MiddleCenter);
             Place(menuSubtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 210f), new Vector2(1000f, 80f));
 
-            menuBestText = NewText("MenuBest", menuRoot.transform, 38, new Color(1f, 0.85f, 0.55f), TextAnchor.MiddleCenter);
+            menuBestText = NewText("MenuBest", menuRoot.transform, 38, new Color(1f, 0.86f, 0.4f), TextAnchor.MiddleCenter);
             Place(menuBestText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(1000f, 70f));
 
             playButton = NewButton("PlayButton", menuRoot.transform, new Vector2(0f, -60f), new Vector2(440f, 150f), out playLabel);
             playButton.onClick.AddListener(OnPlayPressed);
-
-            langButton = NewButton("LanguageButton", menuRoot.transform, new Vector2(0f, 130f), new Vector2(300f, 90f), out langLabel);
-            RectTransform langRect = langButton.GetComponent<RectTransform>();
-            langRect.anchorMin = new Vector2(0.5f, 0f);
-            langRect.anchorMax = new Vector2(0.5f, 0f);
-            langRect.anchoredPosition = new Vector2(0f, 130f);
-            langButton.onClick.AddListener(OnLanguagePressed);
-
-            Image langImage = langButton.GetComponent<Image>();
-            langImage.color = new Color(0.32f, 0.22f, 0.16f, 1f);
-            if (langLabel != null) langLabel.color = new Color(1f, 0.93f, 0.8f);
         }
 
         private void BuildResult(Transform parent)
         {
-            resultRoot = NewRoot("Result", parent, new Color(0.05f, 0.03f, 0.02f, 0.82f));
+            resultRoot = NewRoot("Result", parent, new Color(0.02f, 0.05f, 0.12f, 0.85f));
 
-            resultTitle = NewText("ResultTitle", resultRoot.transform, 92, new Color(1f, 0.78f, 0.32f), TextAnchor.MiddleCenter);
+            resultTitle = NewText("ResultTitle", resultRoot.transform, 92, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter);
             Place(resultTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(1040f, 140f));
 
-            resultReason = NewText("ResultReason", resultRoot.transform, 40, new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleCenter);
+            resultReason = NewText("ResultReason", resultRoot.transform, 40, new Color(0.9f, 0.96f, 1f), TextAnchor.MiddleCenter);
             Place(resultReason.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 180f), new Vector2(960f, 100f));
 
-            resultScoreText = NewText("ResultScore", resultRoot.transform, 42, new Color(1f, 0.85f, 0.55f), TextAnchor.MiddleCenter);
+            resultScoreText = NewText("ResultScore", resultRoot.transform, 42, new Color(1f, 0.86f, 0.4f), TextAnchor.MiddleCenter);
             Place(resultScoreText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(1000f, 80f));
 
             nextButton = NewButton("NextButton", resultRoot.transform, new Vector2(0f, -160f), new Vector2(460f, 140f), out nextLabel);
@@ -318,14 +294,6 @@ namespace Jackstone
             else
             {
                 game.Advance();
-            }
-        }
-
-        private void OnLanguagePressed()
-        {
-            if (game != null)
-            {
-                game.ToggleLanguage();
             }
         }
 
@@ -378,17 +346,17 @@ namespace Jackstone
             rect.sizeDelta = size;
 
             Image image = go.GetComponent<Image>();
-            image.color = new Color(0.93f, 0.53f, 0.2f, 1f);
+            image.color = new Color(0.16f, 0.48f, 0.92f, 1f);
 
             Button button = go.GetComponent<Button>();
             button.targetGraphic = image;
             ColorBlock colors = button.colors;
             colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 0.82f, 0.7f);
-            colors.pressedColor = new Color(0.85f, 0.7f, 0.6f);
+            colors.highlightedColor = new Color(0.3f, 0.62f, 1f);
+            colors.pressedColor = new Color(0.1f, 0.35f, 0.75f);
             button.colors = colors;
 
-            label = NewText("Label", go.transform, 46, new Color(0.12f, 0.07f, 0.04f), TextAnchor.MiddleCenter);
+            label = NewText("Label", go.transform, 46, Color.white, TextAnchor.MiddleCenter);
             RectTransform labelRect = label.rectTransform;
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;

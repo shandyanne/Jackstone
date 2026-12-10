@@ -11,6 +11,7 @@ namespace Jackstone
         [SerializeField] private StoneSelector stones;
         [SerializeField] private float swipePixels = 110f;
         [SerializeField] private float tapPixels = 26f;
+        [SerializeField] private float dragPixels = 10f;
         [SerializeField] private float maxTapSeconds = 0.5f;
 
         private bool tracking;
@@ -67,22 +68,42 @@ namespace Jackstone
                 return;
             }
 
+            if (!game.CanGrab)
+            {
+                return;
+            }
+
             if (stones != null && stones.TryGrabAt(position))
             {
                 consumed = true;
+                return;
             }
+
+            game.TryCatch();
+            consumed = true;
         }
 
         private void Track(Vector2 position)
         {
-            if (consumed || fired)
+            if (fired)
             {
                 return;
             }
 
             Vector2 delta = position - startPosition;
+            GameManager game = GameManager.Instance;
 
-            if (delta.y > swipePixels && Mathf.Abs(delta.y) > Mathf.Abs(delta.x))
+            if (consumed)
+            {
+                if (game != null && game.CanGrab && delta.magnitude > dragPixels && stones != null)
+                {
+                    stones.TryGrabAt(position);
+                }
+
+                return;
+            }
+
+            if (game != null && game.State == GameState.Ready && delta.y > swipePixels && Mathf.Abs(delta.y) > Mathf.Abs(delta.x))
             {
                 fired = true;
                 float power = Mathf.InverseLerp(swipePixels, swipePixels * 4f, delta.y);
@@ -95,6 +116,13 @@ namespace Jackstone
             tracking = false;
 
             if (consumed || fired)
+            {
+                return;
+            }
+
+            GameManager game = GameManager.Instance;
+
+            if (game == null || game.State != GameState.Ready)
             {
                 return;
             }

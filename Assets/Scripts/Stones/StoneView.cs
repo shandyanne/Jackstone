@@ -5,6 +5,7 @@ namespace Jackstone
     public class StoneView : MonoBehaviour
     {
         [SerializeField] private Transform visual;
+        [SerializeField] private GameObject shadow;
         [SerializeField] private float popDuration = 0.15f;
 
         public bool Available { get; private set; } = true;
@@ -12,6 +13,7 @@ namespace Jackstone
         private Vector3 baseScale = Vector3.one;
         private bool popping;
         private float popTimer;
+        private Collider tapCollider;
 
         private void Awake()
         {
@@ -21,6 +23,7 @@ namespace Jackstone
             }
 
             baseScale = visual.localScale;
+            tapCollider = GetComponent<Collider>();
         }
 
         public void ResetStone()
@@ -30,6 +33,16 @@ namespace Jackstone
             popping = false;
             popTimer = 0f;
             visual.localScale = baseScale;
+
+            if (shadow != null)
+            {
+                shadow.SetActive(true);
+            }
+
+            if (tapCollider != null)
+            {
+                tapCollider.enabled = true;
+            }
         }
 
         public void Grab()
@@ -42,6 +55,16 @@ namespace Jackstone
             Available = false;
             popping = true;
             popTimer = 0f;
+
+            if (shadow != null)
+            {
+                shadow.SetActive(false);
+            }
+
+            if (tapCollider != null)
+            {
+                tapCollider.enabled = false;
+            }
         }
 
         private void Update()

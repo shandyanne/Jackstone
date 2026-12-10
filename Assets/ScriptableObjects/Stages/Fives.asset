@@ -10,11 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b46e0c42ab4f3504fa36bf3686d22eb5, type: 3}
-  m_Name: Apatan
+  m_Name: Fives
   m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StageData
-  stageNumber: 4
-  filipinoName: Apatan
-  englishName: Fours
-  requiredStones: 4
-  tossSpeed: 6.4333334
-  bounceHeight: 0.75
+  stageNumber: 5
+  stageName: Fives
+  requiredJacks: 5
+  gravityScale: 0.6888889
+  tossApex: 2.35
