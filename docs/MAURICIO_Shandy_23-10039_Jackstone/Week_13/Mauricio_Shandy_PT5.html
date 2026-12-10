@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Mauricio_Shandy_PT5</title><style>
+@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45;
+       color: #1b2430; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 2mm 0; color: #12233d; }
+h2 { font-size: 14pt; margin: 7mm 0 2mm 0; color: #12233d; border-bottom: 1px solid #c9d4e3;
+     padding-bottom: 1mm; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1mm 0; color: #1f3a63; page-break-after: avoid; }
+p { margin: 0 0 2.5mm 0; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm 0; font-size: 9.5pt;
+        page-break-inside: auto; }
+th, td { border: 1px solid #b9c6d8; padding: 1.4mm 2mm; vertical-align: top; text-align: left; }
+th { background: #eef3fa; }
+tr { page-break-inside: avoid; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt;
+       background: #f2f4f7; padding: 0 1mm; border-radius: 2px; }
+pre { background: #f6f7f9; border: 1px solid #dde3ea; padding: 2.5mm; font-size: 8.5pt;
+      white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+ul, ol { margin: 0 0 3mm 0; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+blockquote { border-left: 3px solid #c9d4e3; margin: 0 0 3mm 0; padding-left: 4mm;
+             color: #3a4a63; }
+hr { border: none; border-top: 1px solid #d5dde8; margin: 5mm 0; }
+</style></head><body><h1>PT5 - Local Player Profile with a Signed Save and a Best-Runs Board</h1>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Game</td><td>Jackstone (displayed as <strong>JACKS</strong>)</td></tr><tr><td>Student</td><td>Shandy Mauricio, 23-10039</td></tr><tr><td>Course</td><td>MOBILE DEV 002 Advanced Mobile Application Development, Module 5</td></tr><tr><td>Theme</td><td>Philippine Games and Sports</td></tr><tr><td>Week</td><td>13 - Secure Player Data and Responsible Development</td></tr><tr><td>Build</td><td>0.3.0, Android version code 3, IL2CPP, ARMv7 + ARM64, <code>com.mauricio.jackstone</code></td></tr><tr><td>Engine</td><td>Unity 6000.6.0f1, URP 17.6.0, Input System 1.20.0</td></tr><tr><td>Component under test</td><td><code>Assets/Scripts/Core/PlayerProfile.cs</code>, <code>Assets/Scripts/UI/UIManager.cs</code>, <code>Assets/Scripts/Core/GameManager.cs</code></td></tr><tr><td>Repository</td><td>https://github.com/shandyanne/Jackstone, branch <code>main</code>, tag <code>v0.3</code></td></tr><tr><td>Previous accepted build</td><td><code>e9ca45c</code>, tag <code>v0.2</code></td></tr></tbody></table>
+<h2>1. What was built</h2>
+<p>The game now remembers the player. A <strong>PROFILE</strong> button on the title screen opens a panel holding a<br/>display name, a record of runs, clears and misses, the best score, and a board of the five best runs.<br/>The record is stored as a signed JSON file in the app's own sandbox and survives closing the app.<br/>RESET erases it, and it takes two presses to do so.</p>
+<table><thead><tr><th>Piece</th><th>File</th><th>Responsibility</th></tr></thead><tbody><tr><td>Profile store</td><td><code>Assets/Scripts/Core/PlayerProfile.cs</code></td><td>The only code that reads, signs, writes, clamps, quarantines or deletes the save. Static, so it survives a scene reload</td></tr><tr><td>Panel</td><td><code>Assets/Scripts/UI/UIManager.cs</code> (<code>Panel_Profile</code>)</td><td>Builds and drives the panel: name field, record, board, SAVE / RESET / BACK, status line. Never touches the file and never parses JSON</td></tr><tr><td>State machine</td><td><code>Assets/Scripts/Core/GameManager.cs</code></td><td><code>GameState.Profile</code>, <code>ShowProfile()</code> / <code>CloseProfile()</code>, banking one run when the tenth round is cleared, best-score writes</td></tr><tr><td>State enum</td><td><code>Assets/Scripts/Core/GameState.cs</code></td><td>The new <code>Profile</code> state</td></tr><tr><td>Text</td><td><code>Assets/Scripts/UI/Strings.cs</code></td><td>Every panel string, kept with the rest of the game's text</td></tr><tr><td>Data checks</td><td><code>Assets/EditorTools/Week13Checks.cs</code></td><td>The fifteen checks in section 6, writing <code>Evidence/week13_checks.log</code></td></tr><tr><td>Screenshot run</td><td><code>Assets/EditorTools/Week13Screenshots.cs</code></td><td>The five captioned screenshots in section 2</td></tr></tbody></table>
+<h3>Public surface of <code>PlayerProfile</code></h3>
+<table><thead><tr><th>Member</th><th>Purpose</th></tr></thead><tbody><tr><td><code>PlayerName</code>, <code>Runs</code>, <code>Clears</code>, <code>BestScore</code>, <code>TotalMisses</code>, <code>LastPlayedUtc</code></td><td>The record as the panel reads it</td></tr><tr><td><code>BestRuns</code></td><td>The board: up to five runs, score descending then faster first</td></tr><tr><td><code>Load()</code>, <code>Save()</code>, <code>SetName(string)</code>, <code>SetBestScore(int)</code>, <code>RecordRun(...)</code>, <code>ResetProfile()</code></td><td>The state changes; each is wrapped and returns a bool instead of throwing</td></tr><tr><td><code>SanitizeName(string)</code>, <code>ComputeSignature(string)</code>, <code>DeviceSalt()</code></td><td>The pure parts the checks prove directly</td></tr><tr><td><code>SetDataDirectory(string)</code>, <code>WriteRawForTests(string)</code>, <code>WritePayloadForTests(...)</code></td><td>Test seams, so failure cases can be proven without touching the player's real save</td></tr><tr><td><code>DataDirectory</code>, <code>SavePath</code>, <code>HasSaveFile</code>, <code>LastError</code>, <code>IsLoaded</code></td><td>Inspection, for the panel's status line and for a bug report</td></tr></tbody></table>
+<h2>2. Where the player meets it</h2>
+<ol><li>The title screen gains a <strong>PROFILE</strong> button under <strong>PLAY</strong> (<code>Evidence/E5_menu_profile_button.png</code>).</li><li>Pressing it puts <code>GameManager</code> into <code>GameState.Profile</code> and shows <code>Panel_Profile</code>, which hides the</li></ol>
+<p>menu, the HUD and the result panel. The panel is a full-screen opaque navy surface so the 3D scene<br/>never competes with the text (<code>Evidence/E1_profile_empty.png</code>).</p>
+<ol><li>The player types a name (the field refuses past 16 characters), presses <strong>SAVE</strong>, and the status</li></ol>
+<p>line confirms. <strong>BACK</strong> returns to the title.</p>
+<ol><li>Finishing all ten rounds banks one run: cleared, score, rounds, duration and misses</li></ol>
+<p>(<code>Evidence/E2_profile_record.png</code>, <code>Evidence/E3_best_runs.png</code>).</p>
+<ol><li>Reopening PROFILE shows the updated record and the new line on the best-runs board.</li><li><strong>RESET</strong> is two presses within four seconds; the first press says exactly what will be lost</li></ol>
+<p>(<code>Evidence/E4_after_reset.png</code> shows the state after the second press).</p>
+<p>Caption for each evidence file is in <code>Evidence/evidence_index.md</code>.</p>
+<h2>3. The save file</h2>
+<h3>Location</h3>
+<table><thead><tr><th>Platform</th><th>Path</th></tr></thead><tbody><tr><td>Android</td><td><code>/data/user/0/com.mauricio.jackstone/files/Jacks/profile.json</code></td></tr><tr><td>Windows editor</td><td><code>%USERPROFILE%/AppData/LocalLow/Shandy Mauricio/Jackstone/Jacks/profile.json</code></td></tr></tbody></table>
+<p>That folder is the app's private sandbox: other apps cannot read it, and uninstalling the game<br/>deletes it. The game writes nowhere else except <code>PlayerPrefs</code>, which lives in the same sandbox.</p>
+<h3>Format</h3>
+<p>One UTF-8 JSON envelope: an <code>int schema</code>, a lowercase hex <code>sig</code>, and the <code>payload</code> the signature<br/>covers.</p>
+<pre><code>{
+    &quot;schema&quot;: 1,
+    &quot;sig&quot;: &quot;6b1f0d5a91c7e4a2b8d3f6071c2e9a4b5d6c7e8f90a1b2c3d4e5f60718293a4b&quot;,
+    &quot;payload&quot;: {
+        &quot;schema&quot;: 1,
+        &quot;playerName&quot;: &quot;Shandy Mauricio&quot;,
+        &quot;runs&quot;: 10,
+        &quot;clears&quot;: 9,
+        &quot;bestScore&quot;: 1420,
+        &quot;totalMisses&quot;: 25,
+        &quot;lastPlayedUtc&quot;: &quot;2026-12-10T08:54:09Z&quot;,
+        &quot;topRuns&quot;: [
+            { &quot;score&quot;: 1420, &quot;rounds&quot;: 10, &quot;millis&quot;: 33200, &quot;misses&quot;: 0, &quot;whenUtc&quot;: &quot;2026-12-10T08:54:09Z&quot; }
+        ]
+    }
+}</code></pre>
+<table><thead><tr><th>Field</th><th>Type</th><th>Rule enforced by <code>PlayerProfile</code></th></tr></thead><tbody><tr><td><code>schema</code> (envelope and payload)</td><td>int</td><td>A schema newer than this build's <code>SchemaVersion</code> (1) is refused, never guessed at</td></tr><tr><td><code>sig</code></td><td>string</td><td>Lowercase hex SHA-256, compared with <code>StringComparison.Ordinal</code></td></tr><tr><td><code>playerName</code></td><td>string</td><td>Control characters stripped, whitespace runs collapsed, trimmed, capped at 16, blank becomes <code>PLAYER</code></td></tr><tr><td><code>runs</code>, <code>clears</code>, <code>totalMisses</code></td><td>int</td><td>Floored at 0 after the signature passes; <code>clears</code> cannot exceed <code>runs</code></td></tr><tr><td><code>bestScore</code></td><td>int</td><td>Floored at 0, and raised to the best of the stored runs</td></tr><tr><td><code>lastPlayedUtc</code></td><td>string</td><td>Free text, written by <code>RecordRun</code></td></tr><tr><td><code>topRuns[]</code></td><td>objects</td><td>Each value clamped: score 0 or more, rounds 0-10, duration 0-600000 ms, misses 0 or more; sorted and trimmed to five</td></tr></tbody></table>
+<p><code>millis</code> is stored as an integer on purpose. A float would have to round-trip through the JSON<br/>serialiser, and the signature is computed over the serialised text, so an integer removes the whole<br/>question of formatting drift.</p>
+<h2>4. How the signature works</h2>
+<pre><code>salt   = 16 bytes from RandomNumberGenerator, base64, PlayerPrefs &quot;Jacks.ProfileSalt&quot;, created once
+canon  = JsonUtility.ToJson(payload)
+sig    = lowercase hex of SHA256(canon + &quot;|&quot; + salt)</code></pre>
+<ul><li>The salt is generated on the device on the first save. It is never in the source, never in the</li></ul>
+<p>APK as a constant, and never in the save file.</p>
+<ul><li><code>Load</code> re-serialises the payload it just parsed and recomputes the signature, so any change to any</li></ul>
+<p>value, or any reformatting that changes the parsed document, fails the comparison.</p>
+<ul><li>A failed <code>Load</code> moves the file to <code>profile.json.bad</code> and starts from defaults. The player keeps a</li></ul>
+<p>copy of what was there, and the game keeps running.</p>
+<ul><li><code>ComputeSignature</code> and <code>DeviceSalt</code> are public so the checks can prove the salt dependency</li></ul>
+<p>(check L11) without touching the player's file.</p>
+<h2>5. The trust boundary, stated honestly</h2>
+<table><thead><tr><th>Attack</th><th>Result</th></tr></thead><tbody><tr><td>Edit <code>runs</code> in a file manager</td><td>Refused, quarantined (check L4)</td></tr><tr><td>Truncate the file, or write random bytes</td><td>Refused, quarantined (check L5)</td></tr><tr><td>Write a file with a newer schema</td><td>Refused (check L6)</td></tr><tr><td>Write a validly signed file with absurd values</td><td>Clamped (check L7)</td></tr><tr><td>Copy the file to another device</td><td>Refused, because that device's salt differs (check L11 proves the dependency)</td></tr><tr><td>Read <code>PlayerPrefs</code> with root and re-sign</td><td><strong>Succeeds.</strong> The salt is on the same device as the file</td></tr><tr><td>Read the file with root</td><td><strong>Succeeds.</strong> The JSON is not encrypted</td></tr></tbody></table>
+<p>Integrity, not confidentiality. Nothing in this design claims otherwise, and the panel says so on<br/>screen: <em>"Your profile stays on this phone. Nothing is uploaded."</em></p>
+<h2>6. Test cases and results</h2>
+<p>All fifteen checks ran in the editor with one menu command (<code>Tools &gt; Week 13 &gt; Run Data Checks</code>).<br/>Full log: <code>Evidence/week13_checks.log</code>. They use a scratch folder,<br/><code>&lt;persistentDataPath&gt;/Jacks_week13_scratch</code>, and the player's real save is never opened; the folder<br/>is deleted at the end.</p>
+<table><thead><tr><th>#</th><th>What it proves</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead><tbody><tr><td>L1</td><td>A fresh install has no file and no record</td><td><code>PLAYER</code>, 0 runs, empty board</td><td>file=False name=PLAYER runs=0 board=0</td><td>PASS</td></tr><tr><td>L2</td><td>Names are cleaned before they are stored</td><td><code>Zed rich</code>, 16 characters, <code>PLAYER</code> for blanks</td><td>spaces='Zed rich' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER'</td><td>PASS</td></tr><tr><td>L3</td><td>Save then load round-trips and signs</td><td>name kept, no error, <code>sig</code> present</td><td>file=True sig=True name='Shandy Mauricio' error=''</td><td>PASS</td></tr><tr><td>L4</td><td>A hand-edited save is refused and quarantined</td><td>refused, <code>.bad</code> written, defaults</td><td>refused=True quarantined=True error names the signature</td><td>PASS</td></tr><tr><td>L5</td><td>A corrupted save is refused</td><td>refused, defaults, error set</td><td>refused=True error='the file is not valid JSON (...)'</td><td>PASS</td></tr><tr><td>L6</td><td>A newer schema is refused</td><td>refused, error mentions the schema</td><td>refused=True error='the save uses schema 6, newer than this build's 1'</td><td>PASS</td></tr><tr><td>L7</td><td>Values are clamped after the signature passes</td><td>negatives become 0, rounds capped</td><td>best=0 misses=0 clears=0 board=2 first=250</td><td>PASS</td></tr><tr><td>L8</td><td>The board is the top five, sorted</td><td>600, 500, 400, 300, 250; ties by faster time</td><td>top5=True first=600 count=5 tie=True tieMillis=3000</td><td>PASS</td></tr><tr><td>L9</td><td>RESET erases the file and the record</td><td>no file, <code>PLAYER</code>, 0 runs</td><td>file=False name=PLAYER runs=0 board=0</td><td>PASS</td></tr><tr><td>L10</td><td>A write failure surfaces instead of crashing</td><td>save returns false, <code>LastError</code> set</td><td>saved=False error='could not write ...'</td><td>PASS</td></tr><tr><td>L11</td><td>The signature depends on the device salt</td><td>other salt refused, real salt accepted</td><td>refusedOnOtherSalt=True restored=True</td><td>PASS</td></tr><tr><td>L12</td><td>The 0.2 best score is migrated once</td><td>best score 1234, file created</td><td>best=1234 file=True</td><td>PASS</td></tr><tr><td>L13</td><td>One run is banked once per call</td><td>2 runs, 1 clear, 2 board lines after extra saves</td><td>runs=2 clears=1 board=2</td><td>PASS</td></tr><tr><td>L14</td><td>The game's code contains no networking or cloud SDK</td><td>0 references</td><td>networkingOrServiceReferences=0</td><td>PASS</td></tr><tr><td>L15</td><td>The limitation is on the record</td><td>printed, not asserted</td><td>printed</td><td>RECORDED</td></tr></tbody></table>
+<h3>Failure evidence kept, not hidden</h3>
+<p>The first run of the harness was <strong>13 passed, 2 failed</strong>, and both failures were in the harness, not<br/>in the game:</p>
+<ul><li><strong>L11</strong> changed the salt, then reloaded. The store did what it is designed to do: it refused the</li></ul>
+<p>file and quarantined it, so the later "restore the salt and reload" step found no file at all.<br/>The fix was to keep the original signed text and write it back before reloading, which now tests<br/>the property intended (a different salt cannot validate the same file).</p>
+<ul><li><strong>L14</strong> scanned the source for the words <code>UnityWebRequest</code>, <code>Firebase</code>, and so on, and matched the</li></ul>
+<p>scanner's own list of those words. The fix was to exclude the scanner file itself from the scan.</p>
+<p>That first log and the corrected one are summarised here rather than submitted as separate files,<br/>because the deliverable is the passing run; the point being recorded is that a failing check is<br/>treated as a defect first and as a nuisance never.</p>
+<h2>7. Secret scan and ignore rules</h2>
+<p>Recorded in <code>Evidence/secret_scan.txt</code>. The short version:</p>
+<ul><li>No API key, token, password, bearer header or private key appears in <code>Assets/Scripts</code>,</li></ul>
+<p><code>Assets/EditorTools</code> or <code>ProjectSettings</code>. The only hits are the scanner's own pattern list and two<br/>empty Unity player-setting keys (<code>ps4NPTitleSecret</code>, <code>metroCertificatePassword</code>) whose values are<br/>blank.</p>
+<ul><li>No cloud SDK is installed. <code>Packages/manifest.json</code> contains no Firebase, PlayFab or Unity Gaming</li></ul>
+<p>Services package. It does list Unity's built-in <code>com.unity.modules.unitywebrequest*</code> modules, which<br/>the 3D template adds by default; no game code calls them.</p>
+<ul><li><code>ProjectSettings</code> does not force the INTERNET permission, and there is no custom</li></ul>
+<p><code>Assets/Plugins/Android/AndroidManifest.xml</code>.</p>
+<h2>8. How to reproduce every result and screenshot</h2>
+<p>Recorded in <code>Evidence/HOW_TO_RERUN.txt</code>, which is written so another person can repeat it from a<br/>clean checkout in this editor version without a phone or a network connection.</p>
+<h2>9. Responsible development record</h2>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>AI assistance</td><td>Aura (the AI assistant inside the Unity editor) was used to scaffold the profile store and the panel, to draft this document's structure, and to write the check harness. Every change was reviewed, compiled and run in the editor before it was kept; the failures in section 6 were found and fixed during that review</td></tr><tr><td>Third-party code</td><td>None. The profile uses only <code>UnityEngine</code>, <code>System.IO</code>, <code>System.Security.Cryptography</code> and <code>JsonUtility</code> from the .NET class library that ships with Unity</td></tr><tr><td>Third-party assets</td><td>None in this component. The jacks, ball and ground are generated by the project's own scene builder</td></tr><tr><td>Generated content</td><td>No AI-generated images, audio or models are used in the profile or in the game</td></tr><tr><td>Licences</td><td>No third-party licence is carried by this component</td></tr><tr><td>Data protection</td><td>No credentials, no network, no collection; the data inventory in SA5 section 4 is the complete list</td></tr><tr><td>What the student must be able to explain</td><td><code>PlayerProfile.TryParse</code> and why the signature is computed over the re-serialised payload; why the salt lives in <code>PlayerPrefs</code> and not in the save; why a failed load quarantines instead of deleting; why the panel is opaque; why the run is banked in <code>Advance</code> and not in <code>WinRound</code></td></tr></tbody></table>
+<h2>10. Limitations</h2>
+<ul><li>Integrity only. The file is readable and, with root, forgeable.</li><li>One profile per install; no per-player files yet.</li><li>A run is banked only when all ten rounds are cleared, because the game has no pause or quit action</li></ul>
+<p>yet.</p>
+<ul><li>The name is a label, not an identity: two players on one phone share one record.</li><li>No APK is attached to this package; the component is demonstrated in the editor at 1080x1920 and</li></ul>
+<p>the Android player settings are recorded in the repository.</p>
+<h2>11. Commit and tag</h2>
+<p>The Week 13 revision is tag <strong><code>v0.3</code></strong> on branch <code>main</code> of<br/>https://github.com/shandyanne/Jackstone. The exact commit identifier is recorded in<br/><code>Evidence/repo_state.txt</code>, which is generated from <code>git rev-parse v0.3</code> after the tag is created.</p></body></html>

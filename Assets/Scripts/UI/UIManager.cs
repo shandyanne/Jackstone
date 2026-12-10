@@ -29,6 +29,17 @@ namespace Jackstone
         private Button playButton;
         private Button nextButton;
 
+        private const float ResetArmSeconds = 4f;
+
+        private GameObject profileRoot;
+        private InputField profileNameField;
+        private Text profileStatus;
+        private Text profileRecord;
+        private Text profileBoard;
+        private Text profileResetLabel;
+        private bool resetArmed;
+        private float resetArmedAt;
+
         private StageData currentStage;
         private int currentGrabs;
         private int currentRequired = 1;
@@ -58,6 +69,7 @@ namespace Jackstone
 
             if (hudRoot != null) hudRoot.SetActive(false);
             if (resultRoot != null) resultRoot.SetActive(false);
+            if (profileRoot != null) profileRoot.SetActive(false);
             if (menuRoot != null) menuRoot.SetActive(true);
 
             ApplyText();
@@ -69,6 +81,7 @@ namespace Jackstone
 
             if (menuRoot != null) menuRoot.SetActive(false);
             if (resultRoot != null) resultRoot.SetActive(false);
+            if (profileRoot != null) profileRoot.SetActive(false);
             if (hudRoot != null) hudRoot.SetActive(true);
 
             ApplyText();
@@ -117,6 +130,7 @@ namespace Jackstone
 
             if (menuRoot != null) menuRoot.SetActive(false);
             if (hudRoot != null) hudRoot.SetActive(true);
+            if (profileRoot != null) profileRoot.SetActive(false);
             if (resultRoot != null) resultRoot.SetActive(true);
 
             ApplyText();
@@ -132,6 +146,7 @@ namespace Jackstone
 
             if (menuRoot != null) menuRoot.SetActive(false);
             if (hudRoot != null) hudRoot.SetActive(true);
+            if (profileRoot != null) profileRoot.SetActive(false);
             if (resultRoot != null) resultRoot.SetActive(true);
 
             ApplyText();
@@ -200,6 +215,7 @@ namespace Jackstone
             BuildHud(canvasGo.transform);
             BuildMenu(canvasGo.transform);
             BuildResult(canvasGo.transform);
+            BuildProfile(canvasGo.transform);
             ApplyText();
         }
 
@@ -251,6 +267,151 @@ namespace Jackstone
 
             playButton = NewButton("PlayButton", menuRoot.transform, new Vector2(0f, -60f), new Vector2(440f, 150f), out playLabel);
             playButton.onClick.AddListener(OnPlayPressed);
+
+            Text profileLabel;
+            Button profileButton = NewButton("ProfileButton", menuRoot.transform, new Vector2(0f, -250f), new Vector2(400f, 110f), out profileLabel);
+            profileLabel.text = Strings.Get("profile");
+            profileButton.onClick.AddListener(OnProfilePressed);
+        }
+
+        public void ShowProfile()
+        {
+            complete = false;
+
+            if (hudRoot != null) hudRoot.SetActive(false);
+            if (resultRoot != null) resultRoot.SetActive(false);
+            if (menuRoot != null) menuRoot.SetActive(false);
+            if (profileRoot != null) profileRoot.SetActive(true);
+
+            DisarmReset();
+            if (profileNameField != null)
+            {
+                profileNameField.text = PlayerProfile.PlayerName;
+            }
+
+            SetProfileStatus(Strings.Get("profileTip"));
+            RefreshProfile();
+        }
+
+        public void RefreshProfile()
+        {
+            if (profileRecord != null)
+            {
+                string last = string.IsNullOrEmpty(PlayerProfile.LastPlayedUtc)
+                    ? Strings.Get("neverPlayed")
+                    : $"{Strings.Get("lastPlayed")} {PlayerProfile.LastPlayedUtc.Replace('T', ' ').Replace("Z", string.Empty)}";
+
+                profileRecord.text =
+                    $"{Strings.Get("runs")} {PlayerProfile.Runs}    {Strings.Get("clears")} {PlayerProfile.Clears}    {Strings.Get("misses")} {PlayerProfile.TotalMisses}\n" +
+                    $"{Strings.Get("best")} {PlayerProfile.BestScore}\n" +
+                    last;
+            }
+
+            if (profileBoard != null)
+            {
+                if (PlayerProfile.BestRuns.Count == 0)
+                {
+                    profileBoard.text = Strings.Get("noRuns");
+                }
+                else
+                {
+                    System.Text.StringBuilder builder = new System.Text.StringBuilder();
+                    for (int i = 0; i < PlayerProfile.BestRuns.Count; i++)
+                    {
+                        if (i > 0)
+                        {
+                            builder.Append('\n');
+                        }
+
+                        builder.Append(PlayerProfile.BoardLine(i + 1, PlayerProfile.BestRuns[i]));
+                    }
+
+                    profileBoard.text = builder.ToString();
+                }
+            }
+        }
+
+        private void OnProfilePressed()
+        {
+            if (game != null)
+            {
+                game.ShowProfile();
+            }
+        }
+
+        private void OnProfileSave()
+        {
+            string typed = profileNameField != null ? profileNameField.text : string.Empty;
+            bool ok = PlayerProfile.SetName(typed);
+
+            if (profileNameField != null)
+            {
+                profileNameField.text = PlayerProfile.PlayerName;
+            }
+
+            SetProfileStatus(ok
+                ? $"{Strings.Get("savedAs")} {PlayerProfile.PlayerName}"
+                : Strings.Get("saveFailed") + PlayerProfile.LastError);
+            RefreshProfile();
+            Debug.Log($"[Jacks] Profile save pressed ok={ok} name={PlayerProfile.PlayerName}");
+        }
+
+        private void OnProfileReset()
+        {
+            if (!resetArmed)
+            {
+                resetArmed = true;
+                resetArmedAt = Time.unscaledTime;
+                if (profileResetLabel != null) profileResetLabel.text = Strings.Get("pressAgain");
+                SetProfileStatus(Strings.Get("resetConfirm"));
+                Debug.Log("[Jacks] Profile reset armed");
+                return;
+            }
+
+            if (Time.unscaledTime - resetArmedAt > ResetArmSeconds)
+            {
+                DisarmReset();
+                SetProfileStatus(Strings.Get("resetExpired"));
+                Debug.Log("[Jacks] Profile reset expired, nothing erased");
+                return;
+            }
+
+            bool ok = PlayerProfile.ResetProfile();
+            DisarmReset();
+
+            if (profileNameField != null)
+            {
+                profileNameField.text = PlayerProfile.PlayerName;
+            }
+
+            SetProfileStatus(ok ? Strings.Get("resetDone") : Strings.Get("saveFailed") + PlayerProfile.LastError);
+            RefreshProfile();
+            Debug.Log($"[Jacks] Profile reset confirmed ok={ok}");
+        }
+
+        private void OnProfileBack()
+        {
+            if (game != null)
+            {
+                game.CloseProfile();
+            }
+        }
+
+        private void DisarmReset()
+        {
+            resetArmed = false;
+            if (profileResetLabel != null)
+            {
+                profileResetLabel.text = Strings.Get("reset");
+            }
+        }
+
+        private void SetProfileStatus(string text)
+        {
+            if (profileStatus != null)
+            {
+                profileStatus.text = text;
+            }
         }
 
         private void BuildResult(Transform parent)
@@ -270,6 +431,92 @@ namespace Jackstone
             nextButton.onClick.AddListener(OnNextPressed);
 
             resultRoot.SetActive(false);
+        }
+
+        private void BuildProfile(Transform parent)
+        {
+            profileRoot = NewRoot("Panel_Profile", parent, new Color(0.03f, 0.07f, 0.16f, 1f));
+
+            Text title = NewText("ProfileTitle", profileRoot.transform, 84, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter);
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 720f), new Vector2(900f, 110f));
+            title.text = Strings.Get("profile");
+
+            Text hint = NewText("ProfileHintText", profileRoot.transform, 32, new Color(0.9f, 0.96f, 1f, 0.85f), TextAnchor.MiddleCenter);
+            Place(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 630f), new Vector2(940f, 70f));
+            hint.text = Strings.Get("profileHint");
+
+            profileNameField = NewInputField("NameField", profileRoot.transform, new Vector2(0f, 520f), new Vector2(880f, 120f));
+
+            profileStatus = NewText("ProfileStatus", profileRoot.transform, 30, new Color(1f, 0.86f, 0.4f), TextAnchor.MiddleCenter);
+            Place(profileStatus.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 410f), new Vector2(960f, 80f));
+
+            profileRecord = NewText("ProfileRecord", profileRoot.transform, 38, new Color(0.92f, 0.97f, 1f), TextAnchor.MiddleCenter);
+            Place(profileRecord.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 280f), new Vector2(980f, 200f));
+
+            Text boardTitle = NewText("BoardTitle", profileRoot.transform, 38, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter);
+            Place(boardTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 140f), new Vector2(900f, 60f));
+            boardTitle.text = Strings.Get("bestRuns");
+
+            profileBoard = NewText("BoardText", profileRoot.transform, 34, new Color(0.92f, 0.97f, 1f), TextAnchor.UpperCenter);
+            Place(profileBoard.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(900f, 290f));
+
+            Text saveLabel;
+            Button saveButton = NewButton("SaveButton", profileRoot.transform, new Vector2(-235f, -260f), new Vector2(400f, 110f), out saveLabel);
+            saveLabel.text = Strings.Get("save");
+            saveButton.onClick.AddListener(OnProfileSave);
+
+            Button resetButton = NewButton("ResetButton", profileRoot.transform, new Vector2(235f, -260f), new Vector2(400f, 110f), out profileResetLabel);
+            profileResetLabel.text = Strings.Get("reset");
+            resetButton.onClick.AddListener(OnProfileReset);
+
+            Text backLabel;
+            Button backButton = NewButton("BackButton", profileRoot.transform, new Vector2(0f, -420f), new Vector2(400f, 110f), out backLabel);
+            backLabel.text = Strings.Get("back");
+            backButton.onClick.AddListener(OnProfileBack);
+
+            profileRoot.SetActive(false);
+        }
+
+        private InputField NewInputField(string name, Transform parent, Vector2 position, Vector2 size)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(InputField));
+            go.transform.SetParent(parent, false);
+
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+
+            Image image = go.GetComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0.12f);
+
+            Text text = NewText("Text", go.transform, 44, Color.white, TextAnchor.MiddleLeft);
+            Stretch(text.rectTransform);
+            text.supportRichText = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+
+            Text placeholder = NewText("Placeholder", go.transform, 44, new Color(1f, 1f, 1f, 0.45f), TextAnchor.MiddleLeft);
+            Stretch(placeholder.rectTransform);
+            placeholder.text = Strings.Get("nameLabel");
+
+            InputField field = go.GetComponent<InputField>();
+            field.targetGraphic = image;
+            field.textComponent = text;
+            field.placeholder = placeholder;
+            field.characterLimit = PlayerProfile.MaxNameLength;
+            field.lineType = InputField.LineType.SingleLine;
+            field.contentType = InputField.ContentType.Standard;
+            return field;
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(28f, 0f);
+            rect.offsetMax = new Vector2(-28f, 0f);
         }
 
         private void OnPlayPressed()

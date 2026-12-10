@@ -1,0 +1,122 @@
+HOW TO REPRODUCE EVERY WEEK 13 CHECK AND SCREENSHOT
+Jackstone 0.3.0 - PT5 evidence
+=========================================================================
+
+WHAT THIS FILE IS
+-----------------
+Every number in Mauricio_Shandy_PT5.md section 6, and every image in this folder, was produced by
+two editor scripts in the project:
+
+  Assets/EditorTools/Week13Checks.cs         the fifteen data checks
+  Assets/EditorTools/Week13Screenshots.cs    the five screenshots
+
+Nothing was typed from memory. This file records how to run them again from a clean checkout, and
+what "the same result" looks like.
+
+REQUIREMENTS
+------------
+- Unity 6000.6.0f1 with this project's packages (Packages/manifest.json).
+- No phone, no Android SDK and no network connection is needed for either half.
+- The checks need no particular scene open.
+- The screenshots need Assets/Scenes/Jackstone.unity open, because that scene builds the UI.
+- Wait for the script compile to finish before using the Tools menu.
+
+
+PART 1 - THE FIFTEEN CHECKS (edit mode, about one second)
+---------------------------------------------------------
+1. Open the project and wait for the compile to finish.
+2. Menu: Tools > Week 13 > Run Data Checks
+3. The console ends with:
+       [Week13] checks finished: 15 passed, 0 failed. Log: ...\Week_13\Evidence\week13_checks.log
+4. The log is OVERWRITTEN (not appended) at:
+       docs/MAURICIO_Shandy_23-10039_Jackstone/Week_13/Evidence/week13_checks.log
+
+What the run guarantees:
+- It works in a scratch folder, <persistentDataPath>/Jacks_week13_scratch, which the run creates,
+  uses and deletes.
+- The player's real save (<persistentDataPath>/Jacks/profile.json) is never opened, written or
+  deleted by the fifteen checks. The harness switches the store's data directory to the scratch
+  folder and switches it back at the end.
+- The real PlayersPrefs values it touches (Jacks.BestScore, Jacks.ProfileSalt) are saved before the
+  run and restored after it.
+
+Expected last line of the log:
+       TOTAL: 15 passed, 0 failed
+
+Expected values, for a quick diff against a fresh run:
+  L1  file=False name=PLAYER runs=0 board=0
+  L2  spaces='Zed rich' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER'
+  L3  file=True sig=True name='Shandy Mauricio' error=''
+  L4  refused=True quarantined=True error='the signature does not match the contents ...'
+  L5  refused=True error='the file is not valid JSON (...)'
+  L6  refused=True error='the save uses schema 6, newer than this build's 1 ...'
+  L7  loaded=True best=0 misses=0 clears=0 board=2 first=250
+  L8  top5=True first=600 count=5 tie=True tieMillis=3000
+  L9  returned=True file=False name='PLAYER' runs=0 board=0
+  L10 saved=False error='could not write <scratch>\blocked\profile.json: ...'
+  L11 saltBytes=24 refusedOnOtherSalt=True restored=True
+  L12 best=1234 file=True name='PLAYER'
+  L13 runs=2 clears=1 board=2
+  L14 networkingOrServiceReferences=0
+  L15 printed as a documented limitation, not asserted as a feature
+
+L10 is the only check whose text is machine-specific: it reports the operating system's own message,
+so the path inside it is the scratch path of whichever machine runs it. Everything else should come
+back character for character. L11 reports saltBytes=24 because 16 random bytes are 24 base64
+characters.
+
+
+PART 2 - THE FIVE SCREENSHOTS (play mode, about five seconds)
+-------------------------------------------------------------
+1. Open Assets/Scenes/Jackstone.unity.
+2. Press Play. Wait for the title screen.
+3. Menu: Tools > Week 13 > Capture Profile Screenshots (press Play first)
+4. Wait about five seconds. The sequence stops play mode itself when it is done.
+5. Console: [Week13] screenshot sequence finished - 5 PNGs in ...\Week_13\Evidence
+6. Written (overwritten) into this folder:
+       E1_profile_empty.png         fresh profile: PLAYER, 0 runs, empty board
+       E2_profile_record.png        record after three runs: 3 runs, 2 clears, best 1180
+       E3_best_runs.png             record and the five best runs, sorted
+       E4_after_reset.png           the same panel after RESET: back to PLAYER
+       E5_menu_profile_button.png   the title screen with the PROFILE button
+
+The sequence drives the real panel and the real handlers: it calls GameManager.ShowProfile(),
+PlayerProfile.SetName/RecordRun/ResetProfile and UIManager.RefreshProfile(). It is not a mock and it
+adds no component to the scene; it runs off EditorApplication.update and unsubscribes when it
+finishes.
+
+WARNING: this is the only part of the evidence that touches real player data. The sequence calls
+PlayerProfile.ResetProfile() on the REAL save at the start, so E1 really is a fresh install, and the
+reset in step 4 wipes it again at the end. After a screenshot run the game starts on PLAYER with an
+empty record. Run the checks first, or play a run to restore your own profile.
+
+
+PART 3 - THE BY-HAND REGRESSION
+-------------------------------
+Neither script plays a full game. To confirm the end-to-end path by hand:
+
+  Title > PROFILE > type a name > SAVE > BACK > PLAY
+     > clear all ten rounds (Ones to Tens)
+     > result screen: ALL TEN ROUNDS CLEARED!
+     > PROFILE: one more run, one more clear, the score on the best-runs board
+     > RESET twice within 4 seconds: the panel reads PLAYER and the record is empty
+
+The reset also deletes <persistentDataPath>/Jacks/profile.json; open the folder to watch it go.
+Closing and reopening the editor, then opening PROFILE, proves the save survives a restart.
+
+The "press after 5 seconds does nothing" case: press RESET, wait more than four seconds, press
+again. The arm expires, the status line says "Reset cancelled - nothing was erased.", and the file
+and name are unchanged.
+
+
+PART 4 - WHAT TO DO IF SOMETHING FAILS
+--------------------------------------
+- A failing check writes "FAIL  L<n> ..." to the log AND logs to the console at error level.
+- L1-L9 failing means the store itself is wrong: start with PlayerProfile.Save/Load and the
+  signature round-trip.
+- L10-L12 failing means the trust boundary is wrong: start with TryParse, Apply (the clamping),
+  Quarantine and the migration in Load.
+- L13 failing means a run is being counted twice or a save is not idempotent.
+- L14 failing: something in Assets now references networking or a cloud SDK.
+- "no GameManager or UIManager in the open scene" during Part 2 means the wrong scene is open:
+  open Assets/Scenes/Jackstone.unity.

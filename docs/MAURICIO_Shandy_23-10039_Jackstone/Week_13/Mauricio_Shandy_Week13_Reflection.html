@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Mauricio_Shandy_Week13_Reflection</title><style>
+@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45;
+       color: #1b2430; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 2mm 0; color: #12233d; }
+h2 { font-size: 14pt; margin: 7mm 0 2mm 0; color: #12233d; border-bottom: 1px solid #c9d4e3;
+     padding-bottom: 1mm; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1mm 0; color: #1f3a63; page-break-after: avoid; }
+p { margin: 0 0 2.5mm 0; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm 0; font-size: 9.5pt;
+        page-break-inside: auto; }
+th, td { border: 1px solid #b9c6d8; padding: 1.4mm 2mm; vertical-align: top; text-align: left; }
+th { background: #eef3fa; }
+tr { page-break-inside: avoid; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt;
+       background: #f2f4f7; padding: 0 1mm; border-radius: 2px; }
+pre { background: #f6f7f9; border: 1px solid #dde3ea; padding: 2.5mm; font-size: 8.5pt;
+      white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+ul, ol { margin: 0 0 3mm 0; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+blockquote { border-left: 3px solid #c9d4e3; margin: 0 0 3mm 0; padding-left: 4mm;
+             color: #3a4a63; }
+hr { border: none; border-top: 1px solid #d5dde8; margin: 5mm 0; }
+</style></head><body><h1>Week 13 Reflection - Secure Player Data and Responsible Development</h1>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Game</td><td>Jackstone (JACKS)</td></tr><tr><td>Theme</td><td>Philippine Games and Sports</td></tr><tr><td>Week</td><td>13</td></tr><tr><td>Build</td><td>0.3.0</td></tr><tr><td>Repository</td><td>https://github.com/shandyanne/Jackstone, branch <code>main</code>, tag <code>v0.3</code></td></tr><tr><td>Commit</td><td>recorded in <code>Evidence/repo_state.txt</code></td></tr><tr><td>Component</td><td><code>Assets/Scripts/Core/PlayerProfile.cs</code>, <code>Assets/Scripts/UI/UIManager.cs</code> (<code>Panel_Profile</code>)</td></tr></tbody></table>
+<h2>What I implemented this week</h2>
+<p>Before this week the game had one piece of memory: the best score, kept in <code>PlayerPrefs</code> under<br/><code>Jacks.BestScore</code>, unprotected. What I added is a real profile: a typed name, runs finished, runs<br/>cleared, misses, and a board of the five best runs. It is one JSON file in the app's private folder,<br/><code>Jacks/profile.json</code>, and the only code that touches it is <code>PlayerProfile.cs</code>; the UI calls<br/><code>SetName</code> and <code>ResetProfile</code> and reads properties, and never opens the file itself.</p>
+<p>The part I spent the most time on is the signature. Every save writes a SHA-256 hash over the<br/>payload using a 16-byte salt generated on the phone at first save and kept in <code>PlayerPrefs</code>. On load,<br/>the game re-serialises the payload it just parsed and recomputes the hash; if the two differ, the<br/>file is not trusted, it is moved to <code>profile.json.bad</code>, and the game starts fresh instead of<br/>crashing or quietly accepting an edited score.</p>
+<h2>Evidence from the week</h2>
+<ul><li><code>Evidence/week13_checks.log</code> is the output of <code>Assets/EditorTools/Week13Checks.cs</code>. Fifteen checks,</li></ul>
+<p>15 passed, 0 failed. They run in a scratch folder so my own save is never touched.</p>
+<ul><li><code>Evidence/E1_profile_empty.png</code> through <code>E5_menu_profile_button.png</code> are the panel as the player</li></ul>
+<p>sees it, captured from the running game at 1080x1920 by <code>Week13Screenshots.cs</code>.</p>
+<ul><li><code>Evidence/data_flow.svg</code> is the diagram I used to decide what belongs in the profile and what does</li></ul>
+<p>not: name and run history into the file, salt into <code>PlayerPrefs</code>, and nothing at all over the<br/>network.</p>
+<h2>The difficulty, and what I did about it</h2>
+<p>The hard part was not writing JSON. It was deciding how much protection this game actually deserves.<br/>An account system would have been the textbook answer, and it would have been wrong here: this is an<br/>offline children's game with a nickname and a score, and a login screen would collect an e-mail<br/>address to protect nothing. I settled on a local profile after working through the module's<br/>proportionality wording, and then I had to be honest about what a local signature can and cannot do.<br/>It stops a player editing their score in a file manager and it stops a copied save working on another<br/>phone, because the salt is not in the file. It does not stop root access, and it does not encrypt<br/>anything. Both of those limits are written into PT5 section 5 rather than left out.</p>
+<p>The second difficulty was the one the evidence caught. My first screenshot pass looked wrong: the<br/>panel's backdrop was 96% opaque, and in linear colour blending that still let the coloured jacks and<br/>the purple ground show clearly through the text. The same screen also said "Type a name, then SAVE"<br/>twice, once as the panel hint and once as the status line. I only noticed because I opened the PNG<br/>instead of trusting that the capture had worked. I made the backdrop fully opaque and split the two<br/>lines into a hint ("Your profile stays on this phone") and a prompt ("Type a name, then SAVE"), then<br/>captured the screenshots again.</p>
+<h2>A decision that changed because of a test</h2>
+<p>The first time I ran the checks, two of them failed (L11 and L14). Neither failure was in the game.<br/>L11 changed the salt and then tried to restore it, but by then the store had already quarantined the<br/>file, correctly, so the restore had nothing to load. L14 searched the source for the word<br/>"Firebase" and matched the scanner's own list of words. I fixed both checks rather than loosening<br/>the game code, because the failures were in the way I was proving things, not in the thing being<br/>proven. That run is described in PT5 section 6 with its real numbers, and the log that ships is the<br/>passing one.</p>
+<h2>Self-assessment</h2>
+<p>What is solid: the store is a single file with one owner, the panel is a screen a player can use, and<br/>fifteen checks and five screenshots reproduce with two menu commands. The 0.2 best score is migrated<br/>rather than lost, which I checked explicitly (L12). What is weak: a run is banked only when all ten<br/>rounds are cleared, because there is no pause or quit action, so a player who leaves halfway is not<br/>counted; the profile is one per install, not one per player; and no real person has played this yet.</p>
+<h2>Next action</h2>
+<p>Week 14 is usability and accessibility, so the first thing I will do is measure the two things this<br/>week's design assumed: that a toss is readable, and that a jack is big enough to tap on a small<br/>screen. I will add a pause/quit action first, because without it the profile cannot record an<br/>abandoned run, and the usability session would undercount exactly the players who gave up. That is<br/>the priority because it is the one gap where the data I am now collecting could mislead me.</p>
+<h2>Declaration</h2>
+<p>I confirm that this reflection describes my own development experience and that all assistance,<br/>including AI assistance, has been disclosed. In this week's work, AI assistance was used for code<br/>scaffolding, test harness structure and document editing; I compiled, ran and reviewed every change,<br/>found the two harness failures and the panel contrast problem myself, and I can explain each file<br/>and check named above.</p></body></html>

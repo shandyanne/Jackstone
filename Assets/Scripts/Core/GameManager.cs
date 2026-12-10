@@ -27,6 +27,7 @@ namespace Jackstone
         public int StageCount { get { return catalog != null ? catalog.Count : 0; } }
 
         private float roundStartTime;
+        private float runStartTime;
         private bool lastRoundWon;
 
         private void Awake()
@@ -36,7 +37,8 @@ namespace Jackstone
 
         private void Start()
         {
-            BestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
+            PlayerProfile.Load();
+            BestScore = PlayerProfile.BestScore;
             CurrentStageIndex = 0;
             PrepareStage();
             SetState(GameState.Menu);
@@ -53,7 +55,7 @@ namespace Jackstone
                 ui.ShowMenu(BestScore);
             }
 
-            Debug.Log($"[Jacks] Ready. Best={BestScore} rounds={StageCount}");
+            Debug.Log($"[Jacks] Ready. Best={BestScore} rounds={StageCount} player={PlayerProfile.PlayerName}");
         }
 
         private void OnDisable()
@@ -121,10 +123,17 @@ namespace Jackstone
 
         public void StartGame()
         {
+            if (State == GameState.Profile)
+            {
+                Debug.Log("[Jackstone] StartGame ignored while the profile panel is open");
+                return;
+            }
+
             Score = 0;
             Misses = 0;
             CurrentStageIndex = 0;
             lastRoundWon = false;
+            runStartTime = Time.time;
             PrepareStage();
             SetState(GameState.Ready);
 
@@ -155,7 +164,9 @@ namespace Jackstone
             if (CurrentStageIndex >= StageCount)
             {
                 SetState(GameState.GameComplete);
-                Debug.Log($"[Jacks] GameComplete score={Score} best={BestScore} misses={Misses}");
+                float runSeconds = runStartTime > 0f ? Time.time - runStartTime : 0f;
+                PlayerProfile.RecordRun(true, Score, StageCount, runSeconds, Misses);
+                Debug.Log($"[Jacks] GameComplete score={Score} best={BestScore} misses={Misses} time={runSeconds:F1}s");
 
                 if (ui != null)
                 {
@@ -216,6 +227,43 @@ namespace Jackstone
             }
 
             Debug.Log($"[Jacks] JumpToStage {CurrentStage.stageName}");
+        }
+
+        public void ShowProfile()
+        {
+            if (State != GameState.Menu)
+            {
+                Debug.Log($"[Jackstone] Profile ignored in state {State}");
+                return;
+            }
+
+            BestScore = PlayerProfile.BestScore;
+            SetState(GameState.Profile);
+
+            if (ui != null)
+            {
+                ui.ShowProfile();
+            }
+
+            Debug.Log($"[Jacks] Profile open player={PlayerProfile.PlayerName} runs={PlayerProfile.Runs} best={PlayerProfile.BestScore}");
+        }
+
+        public void CloseProfile()
+        {
+            if (State != GameState.Profile)
+            {
+                return;
+            }
+
+            BestScore = PlayerProfile.BestScore;
+            SetState(GameState.Menu);
+
+            if (ui != null)
+            {
+                ui.ShowMenu(BestScore);
+            }
+
+            Debug.Log("[Jacks] Profile closed");
         }
 
         public void FailRound(string reasonKey)
@@ -309,8 +357,7 @@ namespace Jackstone
             if (Score > BestScore)
             {
                 BestScore = Score;
-                PlayerPrefs.SetInt(BestScoreKey, BestScore);
-                PlayerPrefs.Save();
+                PlayerProfile.SetBestScore(BestScore);
             }
 
             if (audio != null)

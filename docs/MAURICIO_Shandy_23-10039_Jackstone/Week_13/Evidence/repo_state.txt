@@ -1,0 +1,28 @@
+REPOSITORY STATE - WEEK 13 (PT5)
+Jackstone 0.3.0
+=========================================================================
+
+repository          https://github.com/shandyanne/Jackstone
+branch              main
+week 13 tag         v0.3
+v0.3 commit         PENDING_TAG
+previous accepted   v0.2 = e9ca45c
+unity editor        6000.6.0f1
+android package     com.mauricio.jackstone, version code 3
+
+how this file is produced (after the tag exists):
+
+  git rev-parse v0.3
+  git log -1 --format="%H %ad %s" --date=iso v0.3
+  git ls-remote --tags origin
+
+What is in the repository and what is not:
+
+- Tracked: Assets/ (scripts, scene, materials, meshes, stage assets), Packages/,
+  ProjectSettings/, README.md, and this Week 13 package under docs/.
+- Ignored: Library/, Temp/, Logs/, UserSettings/, build artefacts (*.apk, *.aab), and
+  /docs/reference document/ plus /docs/*.docx, which hold 460 MB of another project's
+  reference material that must not be part of this game's history.
+- The reference folder was staged by mistake in one local commit before this submission. That
+  commit was never pushed; the branch was reset to e9ca45c before the Week 13 work started, so
+  the published history contains none of those files.

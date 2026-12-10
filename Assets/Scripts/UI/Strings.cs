@@ -23,6 +23,26 @@ namespace Jackstone
                 case "next": return "NEXT";
                 case "retry": return "RETRY";
                 case "playAgain": return "PLAY AGAIN";
+                case "profile": return "PROFILE";
+                case "nameLabel": return "Your name";
+                case "save": return "SAVE";
+                case "reset": return "RESET";
+                case "pressAgain": return "PRESS AGAIN";
+                case "back": return "BACK";
+                case "bestRuns": return "BEST RUNS";
+                case "noRuns": return "No finished runs yet";
+                case "runs": return "Runs:";
+                case "clears": return "Clears:";
+                case "misses": return "Misses:";
+                case "lastPlayed": return "Last:";
+                case "neverPlayed": return "Not played yet";
+                case "profileHint": return "Your profile stays on this phone. Nothing is uploaded.";
+                case "profileTip": return "Type a name, then SAVE.";
+                case "resetConfirm": return "Press again to erase your name, record and best runs.";
+                case "resetExpired": return "Reset cancelled - nothing was erased.";
+                case "savedAs": return "Saved as";
+                case "saveFailed": return "Could not save - ";
+                case "resetDone": return "Profile erased.";
                 default: return key;
             }
         }
