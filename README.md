@@ -103,3 +103,6 @@ and in the Britannica entry on jacks.
   screenshots and the 59-check scatter log.
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_14/` - the usability and accessibility package (SA6,
   PT6, reflection) with the measured audit log and four screenshots.
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_15/` - the AS3 milestone package: the milestone
+  record and the reflection (markdown, HTML and PDF) with six screenshots and the scatter, profile
+  and usability logs behind every number it quotes.

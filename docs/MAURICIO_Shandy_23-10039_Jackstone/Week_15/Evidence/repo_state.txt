@@ -1,0 +1,21 @@
+﻿REPOSITORY STATE - WEEK 15 (AS3 milestone)
+Jackstone 0.5.0
+=========================================================================
+
+repository          https://github.com/shandyanne/Jackstone
+branch              main
+milestone tag       v0.5
+milestone commit    4170dcea4c3ce3a5af02e6f4d4c8ccb760b19306
+commit date         2026-12-10 19:09:55 +0800
+unity editor        6000.6.0f1
+android package     com.mauricio.jackstone, version 0.5.0, version code 6
+active build target StandaloneWindows64 (Android support installed, not the active target)
+
+What is in the repository:
+
+- Assets/ (scripts, scene, materials, meshes, stage and ball assets), Packages/,
+  ProjectSettings/, README.md, and the docs/ packages for Weeks 13, 14 and 15.
+- Ignored: Library/, Temp/, Logs/, UserSettings/, build artefacts (*.apk, *.aab),
+  /docs/reference document/ and /docs/*.docx.
+- No APK is committed. Build artefacts can be rebuilt from the tagged source.
+

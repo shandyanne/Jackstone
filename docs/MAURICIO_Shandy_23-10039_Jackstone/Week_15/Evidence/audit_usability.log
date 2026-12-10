@@ -1,0 +1,48 @@
+Jackstone Week 14 usability and accessibility audit
+unity=6000.6.0f1 screen=1080x1920 dpi=96
+canvasReferenceResolution=1080x1920 (portrait)
+
+1. TAP TARGETS (jacks, in the pile at the start of a run)
+jacks measured: 10
+tap target: 210 to 255 px on the long side
+material design minimum: 48 dp (about 144 px at this density) -> 1.46x the minimum
+physical size assuming a 440 dpi phone: 12.1 mm to 14.7 mm
+
+2. HUD TEXT (colour, size, contrast against the sky)
+Stage                  size= 54px  contrast=9.06:1  PASS AA  text='1 · ONES'
+Count                  size= 48px  contrast=7.32:1  PASS AA  text='Jacks 0/1'
+Hint                   size= 38px  contrast=8.33:1  PASS AA  text='Flick the ball into the pile'
+Score                  size= 40px  contrast=9.06:1  PASS AA  text='Score: 0'
+Best                   size= 40px  contrast=9.06:1  PASS AA  text='Best: 669'
+visible texts measured: 5
+
+3. GAMEPLAY BUTTONS
+
+4. TITLE SCREEN TEXT (contrast against the menu backdrop)
+Title                  size=108px  contrast=10.82:1  PASS AA  text='JACKS'
+Subtitle               size= 40px  contrast=16.70:1  PASS AA  text='The classic game of jacks'
+MenuBest               size= 38px  contrast=13.85:1  PASS AA  text='Best: 669'
+Label                  size= 46px  contrast=18.63:1  PASS AA  text='PLAY'
+Label                  size= 46px  contrast=18.63:1  PASS AA  text='PROFILE'
+visible texts measured: 5
+
+5. TITLE SCREEN BUTTONS
+PlayButton         440x150 px  label='PLAY'  bottomEdge=1095px from the bottom
+ProfileButton      400x110 px  label='PROFILE'  bottomEdge=1265px from the bottom
+
+6. MOTION AND FLASHING
+camera movement: none (fixed camera)
+screen flashes per second: 0 (no flash or strobe effect in any phase)
+largest moving object: the ball, one object at a time
+
+7. COLOUR USE
+colour carries no rule: the four jack colours are decoration; the count in the HUD and the touch rule are positional
+stage text and rating text are also labelled in words (Ones..Tens, Mahina/Ayos/Mahusay)
+
+8. ONE-HANDED REACH
+every gameplay action is a full-screen gesture (drag, swipe, tap), so no control needs a specific thumb position
+the only buttons are panel buttons, and they are reported in section 3
+
+9. WHAT THIS AUDIT CANNOT SHOW
+it is a measurement of the built UI in the editor at 1080x1920; it is not a test with other players
+frame rate on a low-end phone, thumb reach in a hand, and readability in daylight are still open
