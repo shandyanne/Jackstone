@@ -296,6 +296,131 @@ namespace Jackstone
             Debug.Log($"[Jacks] Round {CurrentStage?.stageName} on the first scatter, spread={spread:F2}");
         }
 
+        private GameState stateBeforePause = GameState.Menu;
+
+        public bool IsPaused { get; private set; }
+
+        public bool CanPause
+        {
+            get
+            {
+                return !IsPaused && (State == GameState.Scatter || State == GameState.ScatterFlight ||
+                                     State == GameState.Ready || State == GameState.Toss || State == GameState.Pickup);
+            }
+        }
+
+        public void PauseGame()
+        {
+            if (!CanPause)
+            {
+                Debug.Log($"[Jacks] Pause ignored in state {State}");
+                return;
+            }
+
+            stateBeforePause = State;
+            IsPaused = true;
+            SetState(GameState.Paused);
+            Time.timeScale = 0f;
+
+            if (ui != null)
+            {
+                ui.ShowPause();
+            }
+
+            Debug.Log($"[Jacks] Paused from {stateBeforePause} score={Score} round={CurrentStage?.stageName}");
+        }
+
+        public void ResumeGame()
+        {
+            if (!IsPaused)
+            {
+                return;
+            }
+
+            IsPaused = false;
+            Time.timeScale = 1f;
+            SetState(stateBeforePause);
+
+            if (ui != null)
+            {
+                ui.HidePause();
+            }
+
+            Debug.Log($"[Jacks] Resumed into {stateBeforePause}");
+        }
+
+        public void RestartRun()
+        {
+            LeavePause();
+            RecordAbandonedRun();
+            StartGame();
+            Debug.Log("[Jacks] Run restarted from the pause panel");
+        }
+
+        public void QuitToTitle()
+        {
+            LeavePause();
+            RecordAbandonedRun();
+
+            Score = 0;
+            Misses = 0;
+            CurrentStageIndex = 0;
+            runStartTime = 0f;
+
+            if (stones != null)
+            {
+                stones.ClearLayout();
+            }
+
+            PrepareStage();
+            SetState(GameState.Menu);
+
+            if (ui != null)
+            {
+                ui.HidePause();
+                ui.ShowMenu(BestScore);
+            }
+
+            Debug.Log("[Jacks] QuitToTitle");
+        }
+
+        public void QuitApplication()
+        {
+            Debug.Log($"[Jacks] Exit pressed - quitting. version={Application.version}");
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void LeavePause()
+        {
+            IsPaused = false;
+            Time.timeScale = 1f;
+
+            if (ui != null)
+            {
+                ui.HidePause();
+            }
+        }
+
+        private void RecordAbandonedRun()
+        {
+            bool inRun = State == GameState.Toss || State == GameState.Pickup || State == GameState.Ready ||
+                         State == GameState.Scatter || State == GameState.ScatterFlight ||
+                         (State == GameState.Paused && stateBeforePause != GameState.Menu);
+
+            if (!inRun || runStartTime <= 0f)
+            {
+                return;
+            }
+
+            float seconds = Mathf.Max(0f, Time.time - runStartTime);
+            PlayerProfile.RecordRun(false, Score, CurrentStageIndex, seconds, Misses);
+            Debug.Log($"[Jacks] Abandoned run recorded rounds={CurrentStageIndex} score={Score} misses={Misses} time={seconds:F1}s");
+        }
+
         public void ShowProfile()
         {
             if (State != GameState.Menu)

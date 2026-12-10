@@ -7,22 +7,22 @@ S2   PASS  available=10
 S3   PASS  pileSpread=0.61
 S4   PASS  stoneObjects=10
 S5   PASS  flicked=True state=ScatterFlight
-S6   PASS  spread=0.74 (pile was 0.61)
+S6   PASS  spread=0.75 (pile was 0.61)
 S6b  PASS  ballPeak=2.09 (the ball must go up, not slide at the jacks)
-S7   PASS  rating=1 spread=0.74
+S7   PASS  rating=1 spread=0.75
 S8   PASS  toast='Mahina'
 S9   PASS  stones kinematic and still
 S10  PASS  state=Scatter
 S11  PASS  flicked=True state=ScatterFlight
-S12  PASS  strong=1.29 weak=0.74
-S13  PASS  rating=3 spread=1.29
+S12  PASS  strong=1.28 weak=0.75
+S13  PASS  rating=3 spread=1.28
 S14  PASS  toast='Mahusay!'
-S15  PASS  halfExtent=1.45 max=1.37
+S15  PASS  halfExtent=1.45 max=1.36
 S16  PASS  stones kinematic and still
 S17  PASS  available=10
 S18  PASS  began=True state=Toss
 S18b PASS  flying=True
-S18c PASS  apex=3.12
+S18c PASS  apex=3.14
 S19  PASS  grabbed=1/1
 S20  PASS  state=Result
 S21  PASS  score=197 (clear 100 + speed + scatter 30)
@@ -59,7 +59,7 @@ S46  PASS  state=ScatterFlight
 S47  PASS  grabbed=1/1
 S48  PASS  tapOnJack=True treatedAsGrab=False (a tap must fall through to the catch)
 S49  PASS  state=Result
-S50  PASS  score=314 (a clear, not a miss)
+S50  PASS  score=304 (a clear, not a miss)
 S51  PASS  reason=''
 
 59 passed, 0 failed

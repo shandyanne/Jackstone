@@ -10,6 +10,7 @@ namespace Jackstone
         Toss,
         Pickup,
         Catch,
+        Paused,
         Result,
         GameComplete
     }

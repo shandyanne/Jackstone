@@ -13,22 +13,31 @@ Stage                  size= 54px  contrast=9.06:1  PASS AA  text='1 · ONES'
 Count                  size= 48px  contrast=7.32:1  PASS AA  text='Jacks 0/1'
 Hint                   size= 38px  contrast=8.33:1  PASS AA  text='Flick the ball into the pile'
 Score                  size= 40px  contrast=9.06:1  PASS AA  text='Score: 0'
-Best                   size= 40px  contrast=9.06:1  PASS AA  text='Best: 669'
-visible texts measured: 5
+Best                   size= 40px  contrast=9.06:1  PASS AA  text='Best: 1392'
+Label                  size= 40px  contrast=5.03:1  PASS AA  text='PAUSE'
+visible texts measured: 6
 
 3. GAMEPLAY BUTTONS
+PauseButton        220x150 px  label='PAUSE'  bottomEdge=167px from the bottom
 
 4. TITLE SCREEN TEXT (contrast against the menu backdrop)
 Title                  size=108px  contrast=10.82:1  PASS AA  text='JACKS'
 Subtitle               size= 40px  contrast=16.70:1  PASS AA  text='The classic game of jacks'
-MenuBest               size= 38px  contrast=13.85:1  PASS AA  text='Best: 669'
-Label                  size= 46px  contrast=18.63:1  PASS AA  text='PLAY'
-Label                  size= 46px  contrast=18.63:1  PASS AA  text='PROFILE'
-visible texts measured: 5
+MenuBest               size= 38px  contrast=13.85:1  PASS AA  text='Best: 1392'
+Label                  size= 46px  contrast=5.03:1  PASS AA  text='PLAY'
+Label                  size= 46px  contrast=5.03:1  PASS AA  text='PROFILE'
+Label                  size= 46px  contrast=5.03:1  PASS AA  text='HOW TO PLAY'
+Label                  size= 46px  contrast=5.03:1  PASS AA  text='CREDITS'
+Label                  size= 46px  contrast=5.03:1  PASS AA  text='EXIT'
+Version                size= 32px  contrast=11.17:1  PASS AA  text='v1.0.0-rc1'
+visible texts measured: 9
 
 5. TITLE SCREEN BUTTONS
 PlayButton         440x150 px  label='PLAY'  bottomEdge=1095px from the bottom
 ProfileButton      400x110 px  label='PROFILE'  bottomEdge=1265px from the bottom
+HowToButton        400x110 px  label='HOW TO PLAY'  bottomEdge=1395px from the bottom
+CreditsButton      400x110 px  label='CREDITS'  bottomEdge=1525px from the bottom
+ExitButton         400x110 px  label='EXIT'  bottomEdge=1655px from the bottom
 
 6. MOTION AND FLASHING
 camera movement: none (fixed camera)
@@ -41,7 +50,7 @@ stage text and rating text are also labelled in words (Ones..Tens, Mahina/Ayos/M
 
 8. ONE-HANDED REACH
 every gameplay action is a full-screen gesture (drag, swipe, tap), so no control needs a specific thumb position
-the only buttons are panel buttons, and they are reported in section 3
+the buttons are the PAUSE button on the HUD and the panel buttons, reported in sections 3 and 5
 
 9. WHAT THIS AUDIT CANNOT SHOW
 it is a measurement of the built UI in the editor at 1080x1920; it is not a test with other players

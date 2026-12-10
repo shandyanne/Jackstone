@@ -1,0 +1,9 @@
+WEEK 17 RELEASE SCREENSHOTS
+captured in play mode at 1080x1920 with ScreenCapture.CaptureScreenshotAsTexture
+
+E1_title_release.png: 179551 bytes, md5 a8cd3e3191dfd80b6c6c697d22d70496
+E2_how_to_play.png: 193353 bytes, md5 a9f8d033bfcdd6fac4bd1e319ce36fef
+E3_credits.png: 179684 bytes, md5 0b175a149ec2642ec845fc523aa5b509
+E4_match_running.png: 441548 bytes, md5 ae268e134ede939430844af3d6560961
+E5_result_panel.png: 319155 bytes, md5 1b382aa4873da83e0fd1b95318413990
+E6_pause_panel.png: 265130 bytes, md5 0a49310f79b09ab273c44da248640acd

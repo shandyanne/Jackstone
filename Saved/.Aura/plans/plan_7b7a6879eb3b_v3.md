@@ -22,8 +22,8 @@ Finish the Week 15 submission folder (`docs/MAURICIO_Shandy_23-10039_Jackstone/W
 - [x] 1. Write `Mauricio_Shandy_Week15_Reflection.md` mirroring the Week 14 reflection layout (header table, what I did, the decision I made, what the numbers say, what I am not happy with, what I will do next, signature block with `![Shandy Anne Mauricio](Evidence/signature.png)` then `**Shandy Anne Mauricio**` / `Signature over Printed Name`), citing M1/M5 and the three check logs [depends: none]
 - [x] 2. Run `python docs\MAURICIO_Shandy_23-10039_Jackstone\Week_15\tools\md2html.py` to regenerate the HTML for both markdown files [depends: 1]
 - [x] 3. Print `Mauricio_Shandy_AS3_Milestone.pdf` and `Mauricio_Shandy_Week15_Reflection.pdf` with `msedge --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir=<tmp> --print-to-pdf=<abs>.pdf file:///<abs>.html` and confirm the page counts [depends: 2]
-- [ ] 4. Add the Week 15 bullet to `README.md` `## Documentation` naming the AS3 milestone, the reflection and the six screenshots [depends: none]
-- [ ] 5. Commit the Week 15 folder and the README change (`docs: Week 15 AS3 milestone package`), then `git push origin main`, leaving the tag list unchanged [depends: 3,4]
+- [x] 4. Add the Week 15 bullet to `README.md` `## Documentation` naming the AS3 milestone, the reflection and the six screenshots [depends: none]
+- [x] 5. Commit the Week 15 folder and the README change (`docs: Week 15 AS3 milestone package`), then `git push origin main`, leaving the tag list unchanged [depends: 3,4]
 
 ## Verify
 - Build: `Mauricio_Shandy_AS3_Milestone.pdf` is at least 5 pages and `Mauricio_Shandy_Week15_Reflection.pdf` is at least 2 pages by `/Type /Page` count, and both open with the header table on page 1.

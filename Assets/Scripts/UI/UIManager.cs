@@ -31,6 +31,10 @@ namespace Jackstone
         private Text nextLabel;
         private Button playButton;
         private Button nextButton;
+        private Text menuVersionText;
+        private GameObject howToRoot;
+        private GameObject creditsRoot;
+        private GameObject pauseRoot;
 
         private const float ResetArmSeconds = 4f;
 
@@ -73,6 +77,9 @@ namespace Jackstone
             if (hudRoot != null) hudRoot.SetActive(false);
             if (resultRoot != null) resultRoot.SetActive(false);
             if (profileRoot != null) profileRoot.SetActive(false);
+            if (howToRoot != null) howToRoot.SetActive(false);
+            if (creditsRoot != null) creditsRoot.SetActive(false);
+            if (pauseRoot != null) pauseRoot.SetActive(false);
             if (menuRoot != null) menuRoot.SetActive(true);
 
             ApplyText();
@@ -221,6 +228,9 @@ namespace Jackstone
             BuildMenu(canvasGo.transform);
             BuildResult(canvasGo.transform);
             BuildProfile(canvasGo.transform);
+            BuildHowTo(canvasGo.transform);
+            BuildCredits(canvasGo.transform);
+            BuildPause(canvasGo.transform);
             ApplyText();
         }
 
@@ -282,6 +292,13 @@ namespace Jackstone
             ratingText = NewText("Rating", hudRoot.transform, 64, Color.white, TextAnchor.MiddleCenter);
             Place(ratingText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -352f), new Vector2(960f, 90f));
             ratingText.gameObject.SetActive(false);
+
+            Text pauseLabel;
+            Button pauseButton = NewButton("PauseButton", hudRoot.transform, Vector2.zero, new Vector2(220f, 150f), out pauseLabel);
+            Place(pauseButton.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(130f, -92f), new Vector2(220f, 150f));
+            pauseLabel.text = Strings.Get("pause");
+            pauseLabel.fontSize = 40;
+            pauseButton.onClick.AddListener(OnPausePressed);
         }
 
         public static readonly Color HudBackdrop = new Color(0.03f, 0.07f, 0.16f, 0.62f);
@@ -352,6 +369,25 @@ namespace Jackstone
             Button profileButton = NewButton("ProfileButton", menuRoot.transform, new Vector2(0f, -250f), new Vector2(400f, 110f), out profileLabel);
             profileLabel.text = Strings.Get("profile");
             profileButton.onClick.AddListener(OnProfilePressed);
+
+            Text howToLabel;
+            Button howToButton = NewButton("HowToButton", menuRoot.transform, new Vector2(0f, -380f), new Vector2(400f, 110f), out howToLabel);
+            howToLabel.text = Strings.Get("howTo");
+            howToButton.onClick.AddListener(OnHowToPressed);
+
+            Text creditsLabel;
+            Button creditsButton = NewButton("CreditsButton", menuRoot.transform, new Vector2(0f, -510f), new Vector2(400f, 110f), out creditsLabel);
+            creditsLabel.text = Strings.Get("credits");
+            creditsButton.onClick.AddListener(OnCreditsPressed);
+
+            Text exitLabel;
+            Button exitButton = NewButton("ExitButton", menuRoot.transform, new Vector2(0f, -640f), new Vector2(400f, 110f), out exitLabel);
+            exitLabel.text = Strings.Get("exit");
+            exitButton.onClick.AddListener(OnExitPressed);
+
+            menuVersionText = NewText("Version", menuRoot.transform, 32, new Color(0.85f, 0.92f, 1f, 0.85f), TextAnchor.MiddleCenter);
+            Place(menuVersionText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(900f, 50f));
+            menuVersionText.text = "v" + Application.version;
         }
 
         public void ShowProfile()
@@ -557,6 +593,173 @@ namespace Jackstone
             profileRoot.SetActive(false);
         }
 
+        private void BuildHowTo(Transform parent)
+        {
+            howToRoot = NewRoot("Panel_HowTo", parent, new Color(0.03f, 0.07f, 0.16f, 1f));
+
+            Text title = NewText("HowToTitle", howToRoot.transform, 72, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter);
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 800f), new Vector2(900f, 110f));
+            title.text = Strings.Get("howTo");
+
+            Text body = NewText("HowToBody", howToRoot.transform, 34, new Color(0.92f, 0.97f, 1f), TextAnchor.UpperLeft);
+            Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(940f, 1220f));
+            body.text = Strings.Get("howToBody");
+
+            Text backLabel;
+            Button back = NewButton("HowToBackButton", howToRoot.transform, new Vector2(0f, -760f), new Vector2(420f, 130f), out backLabel);
+            backLabel.text = Strings.Get("back");
+            back.onClick.AddListener(OnPanelBack);
+
+            howToRoot.SetActive(false);
+        }
+
+        private void BuildCredits(Transform parent)
+        {
+            creditsRoot = NewRoot("Panel_Credits", parent, new Color(0.03f, 0.07f, 0.16f, 1f));
+
+            Text title = NewText("CreditsTitle", creditsRoot.transform, 72, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter);
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 800f), new Vector2(900f, 110f));
+            title.text = Strings.Get("credits");
+
+            Text body = NewText("CreditsBody", creditsRoot.transform, 34, new Color(0.92f, 0.97f, 1f), TextAnchor.UpperLeft);
+            Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 110f), new Vector2(940f, 1240f));
+            body.text = Strings.Get("creditsBody");
+
+            Text build = NewText("CreditsBuild", creditsRoot.transform, 30, new Color(1f, 0.86f, 0.4f), TextAnchor.MiddleCenter);
+            Place(build.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -660f), new Vector2(940f, 60f));
+            build.text = "BUILD v" + Application.version;
+
+            Text backLabel;
+            Button back = NewButton("CreditsBackButton", creditsRoot.transform, new Vector2(0f, -790f), new Vector2(420f, 130f), out backLabel);
+            backLabel.text = Strings.Get("back");
+            back.onClick.AddListener(OnPanelBack);
+
+            creditsRoot.SetActive(false);
+        }
+
+        private void BuildPause(Transform parent)
+        {
+            pauseRoot = NewRoot("Panel_Pause", parent, new Color(0.02f, 0.05f, 0.12f, 0.94f));
+
+            Text title = NewText("PauseTitle", pauseRoot.transform, 92, new Color(0.55f, 0.8f, 1f), TextAnchor.MiddleCenter);
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 470f), new Vector2(900f, 130f));
+            title.text = Strings.Get("paused");
+
+            Text body = NewText("PauseBody", pauseRoot.transform, 38, new Color(0.9f, 0.96f, 1f), TextAnchor.MiddleCenter);
+            Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 250f), new Vector2(940f, 280f));
+            body.text = Strings.Get("pauseBody");
+
+            Text resumeLabel;
+            Button resume = NewButton("ResumeButton", pauseRoot.transform, new Vector2(0f, -40f), new Vector2(480f, 140f), out resumeLabel);
+            resumeLabel.text = Strings.Get("resume");
+            resume.onClick.AddListener(OnResumePressed);
+
+            Text restartLabel;
+            Button restart = NewButton("RestartButton", pauseRoot.transform, new Vector2(0f, -220f), new Vector2(480f, 140f), out restartLabel);
+            restartLabel.text = Strings.Get("restartRun");
+            restart.onClick.AddListener(OnRestartRunPressed);
+
+            Text quitLabel;
+            Button quit = NewButton("QuitToTitleButton", pauseRoot.transform, new Vector2(0f, -400f), new Vector2(480f, 140f), out quitLabel);
+            quitLabel.text = Strings.Get("quitToTitle");
+            quit.onClick.AddListener(OnQuitToTitlePressed);
+
+            pauseRoot.SetActive(false);
+        }
+
+        public void ShowPause()
+        {
+            if (pauseRoot != null)
+            {
+                pauseRoot.SetActive(true);
+            }
+        }
+
+        public void ShowHowTo()
+        {
+            OnHowToPressed();
+        }
+
+        public void ShowCredits()
+        {
+            OnCreditsPressed();
+        }
+
+        public void BackToMenu()
+        {
+            OnPanelBack();
+        }
+
+        public void HidePause()
+        {
+            if (pauseRoot != null)
+            {
+                pauseRoot.SetActive(false);
+            }
+        }
+
+        private void OnPausePressed()
+        {
+            if (game != null)
+            {
+                game.PauseGame();
+            }
+        }
+
+        private void OnResumePressed()
+        {
+            if (game != null)
+            {
+                game.ResumeGame();
+            }
+        }
+
+        private void OnRestartRunPressed()
+        {
+            if (game != null)
+            {
+                game.RestartRun();
+            }
+        }
+
+        private void OnQuitToTitlePressed()
+        {
+            if (game != null)
+            {
+                game.QuitToTitle();
+            }
+        }
+
+        private void OnHowToPressed()
+        {
+            if (menuRoot != null) menuRoot.SetActive(false);
+            if (howToRoot != null) howToRoot.SetActive(true);
+            Debug.Log("[Jacks] How to play opened");
+        }
+
+        private void OnCreditsPressed()
+        {
+            if (menuRoot != null) menuRoot.SetActive(false);
+            if (creditsRoot != null) creditsRoot.SetActive(true);
+            Debug.Log("[Jacks] Credits opened");
+        }
+
+        private void OnPanelBack()
+        {
+            if (howToRoot != null) howToRoot.SetActive(false);
+            if (creditsRoot != null) creditsRoot.SetActive(false);
+            if (menuRoot != null) menuRoot.SetActive(true);
+            Debug.Log("[Jacks] Returned to the title screen");
+        }
+
+        private void OnExitPressed()
+        {
+            if (game != null)
+            {
+                game.QuitApplication();
+            }
+        }
+
         private InputField NewInputField(string name, Transform parent, Vector2 position, Vector2 size)
         {
             GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(InputField));
@@ -673,7 +876,7 @@ namespace Jackstone
             rect.sizeDelta = size;
 
             Image image = go.GetComponent<Image>();
-            image.color = new Color(0.16f, 0.48f, 0.92f, 1f);
+            image.color = new Color(0.13f, 0.42f, 0.85f, 1f);
 
             Button button = go.GetComponent<Button>();
             button.targetGraphic = image;

@@ -74,7 +74,7 @@ namespace Jackstone
 
             GameManager game = GameManager.Instance;
 
-            if (game == null || game.State == GameState.Menu || game.State == GameState.Result || game.State == GameState.GameComplete)
+            if (game == null || game.State == GameState.Menu || game.State == GameState.Paused || game.State == GameState.Result || game.State == GameState.GameComplete)
             {
                 consumed = true;
                 return;

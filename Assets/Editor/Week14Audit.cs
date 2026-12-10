@@ -91,7 +91,7 @@ namespace Jackstone.EditorTools
 
             Line("8. ONE-HANDED REACH");
             Line("every gameplay action is a full-screen gesture (drag, swipe, tap), so no control needs a specific thumb position");
-            Line("the only buttons are panel buttons, and they are reported in section 3");
+            Line("the buttons are the PAUSE button on the HUD and the panel buttons, reported in sections 3 and 5");
             Line(string.Empty);
 
             Line("9. WHAT THIS AUDIT CANNOT SHOW");
@@ -160,7 +160,11 @@ namespace Jackstone.EditorTools
                 bool onHud = IsUnder(text.transform, "HUD");
                 Color sky = new Color(0.33f, 0.58f, 0.92f);
                 Color nav = new Color(0.03f, 0.07f, 0.16f);
-                Color background = onHud ? Composite(UIManager.HudBackdrop, sky) : nav;
+                Color behind = onHud ? Composite(UIManager.HudBackdrop, sky) : nav;
+
+                Button owningButton = text.GetComponentInParent<Button>();
+                Image buttonImage = owningButton != null ? owningButton.GetComponent<Image>() : null;
+                Color background = buttonImage != null ? Composite(buttonImage.color, behind) : behind;
                 Color blended = Blend(text.color, background);
                 float ratio = Contrast(blended, background);
                 float height = text.fontSize * 1.2f;
