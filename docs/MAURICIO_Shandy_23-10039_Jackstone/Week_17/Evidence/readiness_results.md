@@ -14,8 +14,8 @@ that builds the tagged release candidate.
 
 ## 1. Rules suite
 
-`readiness_scatter.log`: 59 checks, 0 failed, run at 7:49 PM on the release source. The checks that
-matter most for this release:
+`readiness_scatter.log`: 59 checks, 0 failed, run at 8:09 PM on the exact source the release
+candidate was built from. The checks that matter most for this release:
 
 - S22b-S22e: a cleared round does not scatter again; the jacks move 0.000 m.
 - S6b: the scatter ball peaks at 2.09 m, so the throw goes up rather than sliding at the pile.
