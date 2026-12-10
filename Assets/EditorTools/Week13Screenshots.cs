@@ -49,6 +49,142 @@ namespace Jackstone.EditorTools
             Debug.Log("[Week13] screenshot sequence started");
         }
 
+        private static int gameplayStep;
+
+        [MenuItem("Tools/Week 13/Capture Gameplay Screenshots (press Play first)")]
+        public static void CaptureGameplay()
+        {
+            if (!EditorApplication.isPlaying)
+            {
+                Debug.LogError("[Week13] press Play first, then run the gameplay screenshot sequence");
+                return;
+            }
+
+            if (running)
+            {
+                return;
+            }
+
+            folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", EvidenceFolder));
+            Directory.CreateDirectory(folder);
+
+            game = UnityEngine.Object.FindAnyObjectByType<GameManager>();
+            ui = UnityEngine.Object.FindAnyObjectByType<UIManager>();
+
+            if (game == null || ui == null)
+            {
+                Debug.LogError($"[Week13] no GameManager ({game != null}) or UIManager ({ui != null}) in the open scene");
+                return;
+            }
+
+            running = true;
+            gameplayStep = 0;
+            nextAt = Time.realtimeSinceStartup + 0.5f;
+            EditorApplication.update += TickGameplay;
+            Debug.Log("[Week13] gameplay screenshot sequence started");
+        }
+
+        private static void TickGameplay()
+        {
+            if (!running)
+            {
+                return;
+            }
+
+            if (!EditorApplication.isPlaying)
+            {
+                StopGameplay(false);
+                return;
+            }
+
+            if (Time.realtimeSinceStartup < nextAt)
+            {
+                return;
+            }
+
+            try
+            {
+                RunGameplayStep(gameplayStep);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[Week13] gameplay step {gameplayStep} failed: {e}");
+                StopGameplay(false);
+                return;
+            }
+
+            gameplayStep++;
+            nextAt = Time.realtimeSinceStartup + 0.7f;
+
+            if (gameplayStep > 4)
+            {
+                StopGameplay(true);
+            }
+        }
+
+        private static void RunGameplayStep(int index)
+        {
+            StoneSelector stones = UnityEngine.Object.FindAnyObjectByType<StoneSelector>();
+
+            switch (index)
+            {
+                case 0:
+                    if (game.State == GameState.Profile)
+                    {
+                        game.CloseProfile();
+                    }
+
+                    game.StartGame();
+
+                    BallController ball = UnityEngine.Object.FindAnyObjectByType<BallController>();
+                    if (ball != null)
+                    {
+                        ball.Toss(1f);
+                    }
+                    break;
+
+                case 1:
+                    Shot("G1_gameplay_toss.png");
+                    break;
+
+                case 2:
+                    if (stones != null)
+                    {
+                        for (int i = 0; i < 10 && stones.GrabCount < game.RequiredJacks; i++)
+                        {
+                            stones.TryGrabIndex(i);
+                        }
+                    }
+
+                    game.TryCatch();
+                    break;
+
+                case 3:
+                    Shot("G2_clean_result.png");
+                    break;
+
+                case 4:
+                    Debug.Log($"[Week13] final gameplay state {game.State} score={game.Score}");
+                    break;
+            }
+        }
+
+        private static void StopGameplay(bool completed)
+        {
+            EditorApplication.update -= TickGameplay;
+            running = false;
+
+            if (completed)
+            {
+                Debug.Log($"[Week13] gameplay screenshots finished - 2 PNGs in {folder}");
+                EditorApplication.isPlaying = false;
+            }
+            else
+            {
+                Debug.LogWarning("[Week13] gameplay screenshot sequence stopped early");
+            }
+        }
+
         private static void Tick()
         {
             if (!running)
@@ -81,7 +217,7 @@ namespace Jackstone.EditorTools
             step++;
             nextAt = Time.realtimeSinceStartup + 0.6f;
 
-            if (step > 4)
+            if (step > 5)
             {
                 Stop(true);
             }
@@ -136,6 +272,10 @@ namespace Jackstone.EditorTools
                     }
 
                     Shot("E5_menu_profile_button.png");
+                    break;
+
+                case 5:
+                    Debug.Log($"[Week13] final panel state {game.State}");
                     break;
             }
         }

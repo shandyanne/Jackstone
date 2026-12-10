@@ -57,6 +57,16 @@ RESET erases it, and it takes two presses to do so.
 
 Caption for each evidence file is in `Evidence/evidence_index.md`.
 
+![E5 - the title screen: JACKS, the best score, PLAY, and the new PROFILE button underneath it.](Evidence/E5_menu_profile_button.png)
+
+![E1 - the profile panel with no save file: name PLAYER, 0 runs, 0 clears, 0 misses, an empty board, and the SAVE / RESET / BACK buttons inside the frame.](Evidence/E1_profile_empty.png)
+
+![E2 - after the name was saved and three runs were banked: Shandy Mauricio, 3 runs, 2 clears, best 1180.](Evidence/E2_profile_record.png)
+
+![E3 - ten runs later: 10 runs, 9 clears, 25 misses, best 1420, and the five best runs sorted by score with their times.](Evidence/E3_best_runs.png)
+
+![E4 - after the two-press RESET: the record and the board are gone and the name is back to PLAYER, which is the same panel as E1.](Evidence/E4_after_reset.png)
+
 ## 3. The save file
 
 ### Location

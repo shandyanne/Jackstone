@@ -22,6 +22,8 @@ or letting the ball reach the ground ends the round and the player tries the sam
 A clear is worth 100 points plus a speed bonus of up to 90, a miss costs 25, and the best score
 is kept between sessions.
 
+![Figure 1 - a round of Ones in the running game: the ball at its apex, ten six-pronged jacks on the ground, the grab hint on screen, and the score and best score in the HUD. Captured at 1080x1920 from the built scene.](Evidence/G1_gameplay_toss.png)
+
 ## 2. Theme-to-Mechanics Justification
 
 The theme is Philippine Games and Sports, and the game is one specific traditional game rather than
@@ -130,7 +132,9 @@ is approved.
 
 ## 7. Data-flow diagram
 
-`Evidence/data_flow.svg` is the diagram; it is vector and can be opened in a browser. In words:
+![Figure 2 - the Week 13 data-flow diagram: touch input to GameManager, GameManager to the profile store, the signed file and the device salt, and no network node at all. The vector original is Evidence/data_flow.svg.](Evidence/data_flow.svg)
+
+In words:
 
 ```
 touch input ──► GameManager ──► PlayerProfile.RecordRun ──► profile.json (app sandbox)

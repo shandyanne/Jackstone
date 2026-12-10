@@ -1,88 +1,96 @@
-# Week 13 Reflection - Secure Player Data and Responsible Development
+# Week 13 Reflection
 
 | | |
 |---|---|
-| Game | Jackstone (JACKS) |
+| Name | Shandy Mauricio, 23-10039 |
+| Game | Jackstone (shown in the game as JACKS) |
 | Theme | Philippine Games and Sports |
-| Week | 13 |
+| Week | 13 - Secure Player Data and Responsible Development |
 | Build | 0.3.0 |
 | Repository | https://github.com/shandyanne/Jackstone, branch `main`, tag `v0.3` |
-| Commit | recorded in `Evidence/repo_state.txt` |
-| Component | `Assets/Scripts/Core/PlayerProfile.cs`, `Assets/Scripts/UI/UIManager.cs` (`Panel_Profile`) |
+| Commit | `31cc5df`, also written in `Evidence/repo_state.txt` |
 
-## What I implemented this week
+## What I did this week
 
-Before this week the game had one piece of memory: the best score, kept in `PlayerPrefs` under
-`Jacks.BestScore`, unprotected. What I added is a real profile: a typed name, runs finished, runs
-cleared, misses, and a board of the five best runs. It is one JSON file in the app's private folder,
-`Jacks/profile.json`, and the only code that touches it is `PlayerProfile.cs`; the UI calls
-`SetName` and `ResetProfile` and reads properties, and never opens the file itself.
+Up to last week my game only remembered one thing: the best score, kept in `PlayerPrefs` with no
+protection at all. This week I gave it a real player profile. The player types a name on a new
+PROFILE screen, and from then on the game remembers their runs, clears, misses, best score and five
+best runs.
 
-The part I spent the most time on is the signature. Every save writes a SHA-256 hash over the
-payload using a 16-byte salt generated on the phone at first save and kept in `PlayerPrefs`. On load,
-the game re-serialises the payload it just parsed and recomputes the hash; if the two differ, the
-file is not trusted, it is moved to `profile.json.bad`, and the game starts fresh instead of
-crashing or quietly accepting an edited score.
+Everything is in one file, `Jacks/profile.json`, inside the game's own folder. Only one script
+touches it, `Assets/Scripts/Core/PlayerProfile.cs`; the panel calls `SetName`, `ResetProfile` and
+reads values. I did it that way so that when the save goes wrong there is one place to look.
 
-## Evidence from the week
+The file is signed: a SHA-256 hash of the data plus a 16-byte salt the game makes on the phone the
+first time it saves. On load I compute the hash again; if it differs I rename the file to
+`profile.json.bad` and start fresh, and the reason is shown on the panel from
+`PlayerProfile.LastError`.
 
-- `Evidence/week13_checks.log` is the output of `Assets/EditorTools/Week13Checks.cs`. Fifteen checks,
-  15 passed, 0 failed. They run in a scratch folder so my own save is never touched.
-- `Evidence/E1_profile_empty.png` through `E5_menu_profile_button.png` are the panel as the player
-  sees it, captured from the running game at 1080x1920 by `Week13Screenshots.cs`.
-- `Evidence/data_flow.svg` is the diagram I used to decide what belongs in the profile and what does
-  not: name and run history into the file, salt into `PlayerPrefs`, and nothing at all over the
-  network.
+## What the game looks like now
 
-## The difficulty, and what I did about it
+The panel is in the PT5 document with all five screenshots (E1 to E5), and the SA5 document has a
+shot of the round itself. `E3_best_runs.png` is my favourite, because it is the first time the game
+showed me work from a previous session: ten runs, nine cleared, and my five best scores in order.
 
-The hard part was not writing JSON. It was deciding how much protection this game actually deserves.
-An account system would have been the textbook answer, and it would have been wrong here: this is an
-offline children's game with a nickname and a score, and a login screen would collect an e-mail
-address to protect nothing. I settled on a local profile after working through the module's
-proportionality wording, and then I had to be honest about what a local signature can and cannot do.
-It stops a player editing their score in a file manager and it stops a copied save working on another
-phone, because the salt is not in the file. It does not stop root access, and it does not encrypt
-anything. Both of those limits are written into PT5 section 5 rather than left out.
+## The hard part
 
-The second difficulty was the one the evidence caught. My first screenshot pass looked wrong: the
-panel's backdrop was 96% opaque, and in linear colour blending that still let the coloured jacks and
-the purple ground show clearly through the text. The same screen also said "Type a name, then SAVE"
-twice, once as the panel hint and once as the status line. I only noticed because I opened the PNG
-instead of trusting that the capture had worked. I made the backdrop fully opaque and split the two
-lines into a hint ("Your profile stays on this phone") and a prompt ("Type a name, then SAVE"), then
-captured the screenshots again.
+The hard part was not the JSON. It was deciding how much protection this game needs. The textbook
+answer is an account, and my first thought was Firebase. But this is an offline game with a nickname
+and a score on a cheap phone, and an account would collect an e-mail address to protect nothing. I
+chose a local profile, and then had to be honest about it: the signature stops a score being edited
+in a file manager and stops a copied save working on another phone, because the salt is not in the
+file. It does not stop root access and it does not encrypt anything. Both limits are written into
+PT5.
 
-## A decision that changed because of a test
+## What went wrong, and what I changed
 
-The first time I ran the checks, two of them failed (L11 and L14). Neither failure was in the game.
-L11 changed the salt and then tried to restore it, but by then the store had already quarantined the
-file, correctly, so the restore had nothing to load. L14 searched the source for the word
-"Firebase" and matched the scanner's own list of words. I fixed both checks rather than loosening
-the game code, because the failures were in the way I was proving things, not in the thing being
-proven. That run is described in PT5 section 6 with its real numbers, and the log that ships is the
-passing one.
+**The panel was hard to read.** My first screenshots showed the jacks and the ground through the
+text: the backdrop was 96% opaque, which in this renderer is not as solid as it sounds. The same
+screen also said "Type a name, then SAVE" twice. I made the backdrop fully opaque, split the two
+lines into a hint and an instruction, and took the screenshots again.
 
-## Self-assessment
+**Two of my checks were wrong, not the game.** On the first run of `Week13Checks`, L11 and L14
+failed. L11 changed the salt and then tried to restore it, but the store had already moved the file
+away, which is exactly what it is supposed to do. L14 searched my source for the word "Firebase" and
+matched the scanner's own list of words. I fixed the two checks instead of loosening the game code.
 
-What is solid: the store is a single file with one owner, the panel is a screen a player can use, and
-fifteen checks and five screenshots reproduce with two menu commands. The 0.2 best score is migrated
-rather than lost, which I checked explicitly (L12). What is weak: a run is banked only when all ten
-rounds are cleared, because there is no pause or quit action, so a player who leaves halfway is not
-counted; the profile is one per install, not one per player; and no real person has played this yet.
+**My gameplay screenshots were wrong twice.** The first captured the ball still in the hand, because
+`BallController.Toss` starts the round itself and I had already started it ("Toss ignored in state
+Toss"). The second captured the CLEAN screen after play mode had already stopped, so it had no UI at
+all. I fixed the order and waited a frame after each capture; the gameplay picture in the SA5
+document is the third try.
 
-## Next action
+## What I can show for it
 
-Week 14 is usability and accessibility, so the first thing I will do is measure the two things this
-week's design assumed: that a toss is readable, and that a jack is big enough to tap on a small
-screen. I will add a pause/quit action first, because without it the profile cannot record an
-abandoned run, and the usability session would undercount exactly the players who gave up. That is
-the priority because it is the one gap where the data I am now collecting could mislead me.
+- `Evidence/week13_checks.log` - fifteen checks, 15 passed, 0 failed, run in a scratch folder so my
+  real save is never touched.
+- `Evidence/E1_profile_empty.png` to `E5_menu_profile_button.png` - the panel as the player sees it.
+- `Evidence/G1_gameplay_toss.png` and `G2_clean_result.png` - the game around the panel.
+- `Evidence/data_flow.svg` - where each piece of data goes.
+- `Evidence/secret_scan.txt` - no keys, no cloud package, and the ignore rules that keep the
+  reference documents out of this repository.
+- `Evidence/HOW_TO_RERUN.txt` - the two menu commands that reproduce all of it.
+
+## What I am not happy with
+
+My run is only saved when I clear all ten rounds, because there is still no pause or quit button, so
+a player who stops halfway is not counted. There is one profile per install, not one per player. And
+nobody else has played this yet: every result came from the editor, not from a phone in someone's
+hand.
+
+## What I will do next week
+
+Week 14 is usability and accessibility. First I will add pause and quit, because without it the
+profile cannot record an abandoned run and a usability test would undercount exactly the players who
+gave up. Then I will measure what this week assumed: whether the toss is readable, and whether a jack
+is big enough to tap on a small screen.
 
 ## Declaration
 
 I confirm that this reflection describes my own development experience and that all assistance,
-including AI assistance, has been disclosed. In this week's work, AI assistance was used for code
-scaffolding, test harness structure and document editing; I compiled, ran and reviewed every change,
-found the two harness failures and the panel contrast problem myself, and I can explain each file
-and check named above.
+including AI assistance, has been disclosed. AI help was used to scaffold the profile code and the
+check scripts and to help with the wording of these documents. I compiled, ran and reviewed every
+change, found the problems above by looking at the screenshots and the log, and can explain every
+file and check named here.
+
+![Shandy Mauricio](Evidence/signature.png)

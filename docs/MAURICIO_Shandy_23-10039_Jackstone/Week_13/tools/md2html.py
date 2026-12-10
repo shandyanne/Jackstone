@@ -7,6 +7,7 @@ The HTML uses A4 print rules so Microsoft Edge can turn it into the submitted PD
     msedge --headless=new --disable-gpu --no-pdf-header-footer \
            --user-data-dir=<tmp> --print-to-pdf="<out>.pdf" "file:///<out>.html"
 """
+import base64
 import html
 import pathlib
 import re
@@ -15,13 +16,13 @@ WEEK = pathlib.Path(__file__).resolve().parents[1]
 
 STYLE = """
 @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
-body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45;
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.38;
        color: #1b2430; margin: 0; }
 h1 { font-size: 20pt; margin: 0 0 2mm 0; color: #12233d; }
-h2 { font-size: 14pt; margin: 7mm 0 2mm 0; color: #12233d; border-bottom: 1px solid #c9d4e3;
+h2 { font-size: 13pt; margin: 5mm 0 1.5mm 0; color: #12233d; border-bottom: 1px solid #c9d4e3;
      padding-bottom: 1mm; page-break-after: avoid; }
 h3 { font-size: 11.5pt; margin: 5mm 0 1mm 0; color: #1f3a63; page-break-after: avoid; }
-p { margin: 0 0 2.5mm 0; }
+p { margin: 0 0 2mm 0; }
 table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm 0; font-size: 9.5pt;
         page-break-inside: auto; }
 th, td { border: 1px solid #b9c6d8; padding: 1.4mm 2mm; vertical-align: top; text-align: left; }
@@ -37,7 +38,25 @@ li { margin-bottom: 1mm; }
 blockquote { border-left: 3px solid #c9d4e3; margin: 0 0 3mm 0; padding-left: 4mm;
              color: #3a4a63; }
 hr { border: none; border-top: 1px solid #d5dde8; margin: 5mm 0; }
+figure { margin: 3mm 0 4mm 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; max-height: 118mm; border: 1px solid #c3cedd; }
+figcaption { font-size: 8.5pt; color: #56627a; margin-top: 1.5mm; line-height: 1.3; }
+img.signature { max-height: 22mm; max-width: 58mm; border: none; margin-top: 2mm; }
 """
+
+MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+        ".gif": "image/gif", ".svg": "image/svg+xml"}
+IMAGE_RE = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)$")
+
+
+def image_tag(alt: str, relative: str, base: pathlib.Path) -> str:
+    path = (base / relative).resolve()
+    if not path.is_file():
+        raise SystemExit(f"missing image: {path}")
+    payload = base64.b64encode(path.read_bytes()).decode("ascii")
+    mime = MIME.get(path.suffix.lower(), "application/octet-stream")
+    css = ' class="signature"' if "signature" in path.name.lower() else ""
+    return f'<img src="data:{mime};base64,{payload}" alt="{html.escape(alt)}"{css}/>'
 
 
 def inline(text: str) -> str:
@@ -48,12 +67,20 @@ def inline(text: str) -> str:
     return text
 
 
-def convert(markdown: str) -> str:
+def convert(markdown: str, base: pathlib.Path) -> str:
     lines = markdown.splitlines()
     out, i = [], 0
 
     while i < len(lines):
         line = lines[i]
+
+        image = IMAGE_RE.match(line.strip())
+        if image:
+            alt, rel = image.group(1), image.group(2)
+            caption = "" if "signature" in rel.lower() else f"<figcaption>{inline(alt)}</figcaption>"
+            out.append(f"<figure>{image_tag(alt, rel, base)}{caption}</figure>")
+            i += 1
+            continue
 
         if line.startswith("```"):
             block, i = [], i + 1
@@ -125,7 +152,7 @@ def convert(markdown: str) -> str:
 
 def main() -> None:
     for md in sorted(WEEK.glob("*.md")):
-        body = convert(md.read_text(encoding="utf-8"))
+        body = convert(md.read_text(encoding="utf-8"), md.parent)
         page = ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/>"
                 f"<title>{md.stem}</title><style>{STYLE}</style></head><body>{body}</body></html>")
         md.with_suffix(".html").write_text(page, encoding="utf-8")

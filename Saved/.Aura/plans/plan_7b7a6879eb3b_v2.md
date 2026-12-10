@@ -31,9 +31,9 @@ Deliver the Week 13 submission — an offline, signed player profile with a best
 - [x] 2. Create `PlayerProfile.cs` with `Load/Save/SetName/RecordRun/ResetProfile/BestRuns()` and `GameState.Profile` [depends: 1]
 - [x] 3. Wire `GameManager` (load, bank run, `ShowProfile`/`CloseProfile`) and build `Panel_Profile` plus the menu `PROFILE` button in `UIManager` [depends: 2]
 - [x] 4. Write `Assets/EditorTools/Week13Checks.cs` covering the 15 data cases and the E1-E5 screenshot sequence [depends: 3]
-- [ ] 5. Run the checks, fix what they report, and capture E1-E5 into `Evidence/` at 1080x1920 [depends: 4]
-- [ ] 6. Write `README.md`, SA5, PT5, the reflection draft, the data-flow SVG, secret-scan and rerun records, and export the three PDFs with headless Edge [depends: 5]
-- [ ] 7. Commit, tag `v0.3`, then `git push origin main v0.3` [depends: 6]
+- [x] 5. Run the checks, fix what they report, and capture E1-E5 into `Evidence/` at 1080x1920 [depends: 4]
+- [x] 6. Write `README.md`, SA5, PT5, the reflection draft, the data-flow SVG, secret-scan and rerun records, and export the three PDFs with headless Edge [depends: 5]
+- [x] 7. Commit, tag `v0.3`, then `git push origin main v0.3` [depends: 6]
 
 ## Verify
 - Compile: the console reports no errors after `PlayerProfile`, `UIManager` and `GameManager` change.

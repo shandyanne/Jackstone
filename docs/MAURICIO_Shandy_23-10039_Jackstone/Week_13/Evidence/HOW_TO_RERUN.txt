@@ -91,6 +91,22 @@ reset in step 4 wipes it again at the end. After a screenshot run the game start
 empty record. Run the checks first, or play a run to restore your own profile.
 
 
+PART 2B - THE TWO GAMEPLAY SCREENSHOTS (play mode, about four seconds)
+----------------------------------------------------------------------
+1. With Assets/Scenes/Jackstone.unity open, press Play.
+2. Menu: Tools > Week 13 > Capture Gameplay Screenshots (press Play first)
+3. The sequence tosses the ball with BallController.Toss(1f), waits for the apex, grabs the jacks,
+   catches, and stops play mode itself.
+4. Written (overwritten) into this folder:
+       G1_gameplay_toss.png     round 1 with the ball at its apex and the jacks on the ground
+       G2_clean_result.png      the CLEAN! result with the score
+
+Timing note, because it cost two attempts: ScreenCapture writes at the end of the frame, so a shot
+taken in the same step that starts the round shows the ball still in the hand, and a shot taken in
+the step that stops play mode comes out with no UI at all. Both sequences therefore do their work
+one step before the capture and stop one step after the last capture.
+
+
 PART 3 - THE BY-HAND REGRESSION
 -------------------------------
 Neither script plays a full game. To confirm the end-to-end path by hand:
