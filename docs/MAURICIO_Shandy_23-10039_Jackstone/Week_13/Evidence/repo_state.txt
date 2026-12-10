@@ -5,9 +5,9 @@ Jackstone 0.3.0
 repository          https://github.com/shandyanne/Jackstone
 branch              main
 week 13 tag         v0.3
-v0.3 commit         31cc5df40e9efea73d6f652fbafdb7a6fec25bb3
-v0.3 commit date    2026-12-10 17:01:32 +0800
-v0.3 message        feat: signed local player profile, best-runs board and Week 13 package (v0.3)
+v0.3 commit         c03afe66d9c602762efeab2d63b394ee4ad44fe9
+v0.3 commit date    2026-12-10 17:30:08 +0800
+v0.3 message        docs: embed gameplay and panel screenshots in the Week 13 PDFs, sign the reflection
 previous accepted   v0.2 = e9ca45c
 unity editor        6000.6.0f1
 android package     com.mauricio.jackstone, version code 3
