@@ -31,11 +31,11 @@ Build one portrait, touch-first URP scene with the complete Jackstone loop — s
 - GitHub: no repository or `.gitignore` here; git identity is already `Shandy <shandyanne07@gmail.com>` and Git Credential Manager is installed, so the first push may open a browser sign-in for that account.
 
 ## Steps
-- [ ] 1. Create the folder layout, `.gitignore`, `git init` with a baseline commit, and set portrait orientation, `Mobile` quality, IL2CPP with ARMv7+ARM64 (PowerShell and project settings) [depends: none]
-- [ ] 2. Write the data layer and generate the ten stage assets with `JackstoneSceneBuilder` running through `execute_script` (Unity tools) [depends: none]
-- [ ] 3. Write `GameState`, `GameManager`, `BallController`, `PointerInput`, `StoneView` and `StoneSelector` with `Debug.Log` on every state change and bounce [depends: 2]
-- [ ] 4. Write `UIManager`, `Strings`, `AudioManager` and `SfxSynth`; HUD shows stage name, target count, grabs, score and hint [depends: 3]
-- [ ] 5. Build `Jackstone.unity` with the builder script — ground, 45–60° camera, shadowless light, ball at hand anchor, ten scattered stones with enlarged trigger colliders, blob shadows, manager wiring — remove the Global Volume, turn off main-light shadows in `Mobile_RPAsset`, save and add to build settings [depends: 1,2,3,4]
+- [x] 1. Create the folder layout, `.gitignore`, `git init` with a baseline commit, and set portrait orientation, `Mobile` quality, IL2CPP with ARMv7+ARM64 (PowerShell and project settings) [depends: none]
+- [x] 2. Write the data layer and generate the ten stage assets with `JackstoneSceneBuilder` running through `execute_script` (Unity tools) [depends: none]
+- [x] 3. Write `GameState`, `GameManager`, `BallController`, `PointerInput`, `StoneView` and `StoneSelector` with `Debug.Log` on every state change and bounce [depends: 2]
+- [x] 4. Write `UIManager`, `Strings`, `AudioManager` and `SfxSynth`; HUD shows stage name, target count, grabs, score and hint [depends: 3]
+- [x] 5. Build `Jackstone.unity` with the builder script — ground, 45–60° camera, shadowless light, ball at hand anchor, ten scattered stones with enlarged trigger colliders, blob shadows, manager wiring — remove the Global Volume, turn off main-light shadows in `Mobile_RPAsset`, save and add to build settings [depends: 1,2,3,4]
 - [ ] 6. Play-mode verification, fix what fails, then commit the feature and push to `https://github.com/shandyanne/Jackstone.git` on `main` [depends: 5]
 
 ## Verify

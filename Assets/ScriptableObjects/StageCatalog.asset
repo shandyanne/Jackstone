@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5047c8258a51cce479f54b69b8a8d10a, type: 3}
+  m_Name: StageCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Jackstone.StageCatalog
+  stages:
+  - {fileID: 11400000, guid: 4097d9a6aeee15e449510b9183b5bb51, type: 2}
+  - {fileID: 11400000, guid: 7a0f78654a325de4ca63a1e3c8113646, type: 2}
+  - {fileID: 11400000, guid: 2e47366d551de0d40b5e9532bd7b995d, type: 2}
+  - {fileID: 11400000, guid: 5146eb87f1ac4f7489e794083e9f1ae7, type: 2}
+  - {fileID: 11400000, guid: ff0e52bb6b508ef47b011376499d79ca, type: 2}
+  - {fileID: 11400000, guid: 4a0c46b7869ea994eb53eac9dfcdf602, type: 2}
+  - {fileID: 11400000, guid: 0fdb16da4f0bd7b41b7112be3e13cce1, type: 2}
+  - {fileID: 11400000, guid: 567648e3d298cbf4bb3f731198418f5e, type: 2}
+  - {fileID: 11400000, guid: cb69e4c3f8ca71d43b050ffe631b5f5f, type: 2}
+  - {fileID: 11400000, guid: 2525a5fc6d560ca48b72f34cba1c674d, type: 2}
