@@ -278,6 +278,11 @@ namespace Jackstone
                 return false;
             }
 
+            if (GrabCount >= game.RequiredJacks)
+            {
+                return false;
+            }
+
             Ray ray = cam.ScreenPointToRay(screenPosition);
 
             if (!Physics.Raycast(ray, out RaycastHit hit, maxDistance, ~0, QueryTriggerInteraction.Collide))
@@ -294,12 +299,6 @@ namespace Jackstone
 
             if (!stone.Available)
             {
-                return true;
-            }
-
-            if (GrabCount >= game.RequiredJacks)
-            {
-                Debug.Log("[Jacks] Grab rejected: target already reached");
                 return true;
             }
 

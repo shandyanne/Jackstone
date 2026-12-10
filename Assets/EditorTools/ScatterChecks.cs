@@ -90,7 +90,10 @@ namespace Jackstone.EditorTools
                 RetryKeepsObjects,
                 BounceStart,
                 BounceToss,
-                BounceObserve
+                BounceObserve,
+                CatchStart,
+                CatchToss,
+                CatchTapJack
             };
 
             running = true;
@@ -207,6 +210,7 @@ namespace Jackstone.EditorTools
 
             weakSpread = stones.AverageDistance();
             Check("S6", weakSpread > 0.62f, $"spread={weakSpread:F2} (pile was 0.61)");
+            Check("S6b", ball.ScatterPeak > 1.05f, $"ballPeak={ball.ScatterPeak:F2} (the ball must go up, not slide at the jacks)");
             Check("S7", game.ScatterRating == 1, $"rating={game.ScatterRating} spread={weakSpread:F2}");
             Check("S8", seenRating == Strings.Get("ratingWeak"), $"toast='{seenRating}'");
             Check("S9", StonesFrozen(), "stones kinematic and still");
@@ -464,6 +468,89 @@ namespace Jackstone.EditorTools
             }
 
             return false;
+        }
+
+        private static bool CatchStart()
+        {
+            game.JumpToStage(0);
+            bool flicked = game.ScatterFlick(DirectionToPile(), 0.5f);
+            Check("S46", flicked && game.State == GameState.ScatterFlight, $"state={game.State}");
+            phaseStart = Now;
+            return true;
+        }
+
+        private static bool CatchToss()
+        {
+            if (game.State != GameState.Ready)
+            {
+                if (Now - phaseStart > 9.0)
+                {
+                    Check("S47", false, $"timed out in {game.State}");
+                    return true;
+                }
+
+                return false;
+            }
+
+            ball.Toss(1f);
+            phaseStart = Now;
+            return true;
+        }
+
+        private static bool CatchTapJack()
+        {
+            if (Now - phaseStart < 0.45 || game.GrabCount == 0)
+            {
+                if (game.GrabCount == 0 && Now - phaseStart >= 0.45)
+                {
+                    Grabbing();
+                }
+
+                return false;
+            }
+
+            Check("S47", game.GrabCount == game.RequiredJacks, $"grabbed={game.GrabCount}/{game.RequiredJacks}");
+
+            Vector2 spot = Vector2.zero;
+            bool foundJack = false;
+
+            for (int i = 0; i < 10 && !foundJack; i++)
+            {
+                StoneView stone = stones.GetStone(i);
+
+                if (stone == null || !stone.Available)
+                {
+                    continue;
+                }
+
+                Vector2 centre = stones.ScreenCenterOf(i);
+                foundJack = RayHitsAJack(centre);
+                spot = centre;
+            }
+
+            bool handled = stones.TryGrabAt(spot);
+            Check("S48", foundJack && !handled, $"tapOnJack={foundJack} treatedAsGrab={handled} (a tap must fall through to the catch)");
+
+            game.TryCatch();
+            Check("S49", game.State == GameState.Result, $"state={game.State}");
+            Check("S50", game.Score >= 100, $"score={game.Score} (a clear, not a miss)");
+            Check("S51", ResultReason().Length == 0, $"reason='{ResultReason()}'");
+            return true;
+        }
+
+        private static bool RayHitsAJack(Vector2 screen)
+        {
+            Camera cam = Camera.main;
+
+            if (cam == null)
+            {
+                return false;
+            }
+
+            Ray ray = cam.ScreenPointToRay(screen);
+
+            return Physics.Raycast(ray, out RaycastHit hit, 50f, ~0, QueryTriggerInteraction.Collide)
+                && hit.collider.GetComponentInParent<StoneView>() != null;
         }
 
         private static void Grabbing()

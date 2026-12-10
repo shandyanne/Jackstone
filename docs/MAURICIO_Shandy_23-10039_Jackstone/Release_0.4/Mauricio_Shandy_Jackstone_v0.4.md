@@ -5,9 +5,9 @@
 | Student | Shandy Anne Mauricio, 23-10039 |
 | Game | Jackstone (shown in the game as JACKS) |
 | Theme | Philippine Games and Sports |
-| Build | 0.4.0 (Android version code 4) |
-| Repository | https://github.com/shandyanne/Jackstone, branch `main`, tag `v0.4` |
-| Previous build | 0.3.0, tag `v0.3` |
+| Build | 0.4.1 (Android version code 5) |
+| Repository | https://github.com/shandyanne/Jackstone, branch `main`, tag `v0.4.1` |
+| Previous builds | 0.4.0, tag `v0.4`; 0.3.0, tag `v0.3` |
 
 ## 1. What this build adds
 
@@ -21,6 +21,19 @@ Build 0.4 adds that throw as a **scatter phase** at the start of every round.
 2. The player flicks the ball into the pile.
 3. The jacks fly apart and settle.
 4. The ball comes back to the hand, and the ordinary toss-and-pick-up phase begins.
+
+### Fixed in 0.4.1
+
+- **A tap on a jack was swallowed.** With the required number already in the hand, a tap that hit a
+  jack was treated as a grab attempt and never reached the catch, so a player who did everything
+  right still lost the round to a bounce. A tap on a jack now falls through to the catch.
+- **The scatter ball did not leave the ground.** It was aimed straight at the pile and travelled in
+  a flat line into the jacks. It is now a real lob: it rises about a metre above the hand, comes
+  down on the pile, and only then scatters the jacks.
+- **A tap during the scatter did nothing.** The player had to drag; a tap now throws a gentle flick
+  at the pile, so the phase can never stall.
+- **Warnings are gone.** The console no longer reports velocities written to kinematic jacks, and
+  the dust puff no longer changes a playing particle system.
 
 ## 2. A round now
 
@@ -75,6 +88,8 @@ the rating times 10. A great scatter is worth 30 points and an even field to pic
 
 ![V2 - dragging toward the pile: the aim line points where the ball will go and the power meter fills along the bottom.](Evidence/V2_aim_line_power.png)
 
+![V2b - the throw leaves the hand: the ball lobs about a metre above the pile before it comes down on the jacks.](Evidence/V2b_scatter_arc.png)
+
 ## 5. Touching jacks
 
 A tight scatter is harder because of the touch fault. When a jack is picked up and another jack is
@@ -113,12 +128,13 @@ own log: **Tools > Jackstone > Run Scatter Checks (press Play first)**.
 
 ![V4 - after the scatter, the ordinary toss phase: the jacks stay where they landed.](Evidence/V4_toss_after_scatter.png)
 
-- `Evidence/scatter_checks.log` - 48 checks, 48 passed, 0 failed.
+- `Evidence/scatter_checks.log` - 55 checks, 55 passed, 0 failed.
 - The checks cover the pile at the start of a round, a weak flick (0.78 m, Mahina), a full flick
   (1.30 m, Mahusay!), the play-area clamp, the frozen jacks, a real toss that leaves the hand, a
   clear that pays the scatter bonus, the touch fault, the wrong count at Threes, a retry that reuses
-  the same ten jacks, and the bounce rule (the round survives the first bounce and fails on the
-  second with "The ball bounced twice").
+  the same ten jacks, the bounce rule (the round survives the first bounce and fails on the second
+  with "The ball bounced twice"), the height of the scatter lob, and a catch made by tapping
+  directly on a jack.
 - The five screenshots in this document are captured by **Tools > Jackstone > Capture Scatter
   Screenshots (press Play first)** at 1080x1920, the same aspect as the phone build.
 - The Week 13 data checks were re-run after this build and still pass 15 of 15.
@@ -150,6 +166,13 @@ the floor, which is stricter than jackstone is played: the player is allowed one
 have the jacks in the hand before the ball comes down again. The ball now counts its ground contacts
 (contacts with a jack are ignored), the first one is reported in the log and on the HUD, and only the
 second one fails the round.
+
+**Two input bugs made a correct round look like a miss.** The player could pick up the right number
+of jacks and still lose, because a tap that landed on a jack was consumed as a grab attempt and the
+catch never ran - and the jacks cover most of the floor. The input now checks the target first: once
+the count is reached, any tap is a catch. In the same pass I found the scatter throw was aimed at the
+jacks, so it slid along the floor instead of being thrown; it is a lob now, and the check driver
+asserts that the ball peaks above 1.05 m so the bug cannot come back unnoticed.
 
 ## 10. Cost on a cheap phone
 

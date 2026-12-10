@@ -17,14 +17,17 @@ namespace Jackstone
         public event Action Tossed;
         public event Action ApexReached;
         public event Action Bounced;
+        public event Action ScatterHit;
         public event Action Grounded;
         public event Action Lost;
 
         public bool IsFlying { get; private set; }
         public bool IsScattering { get { return scattering; } }
+        public bool ScatterImpacted { get { return scatterImpact; } }
         public float FlightTime { get { return IsFlying ? Time.time - tossTime : 0f; } }
         public float MaxHeight { get; private set; }
         public int BounceCount { get { return bounceCount; } }
+        public float ScatterPeak { get; private set; }
 
         private float gravityScale = 1f;
         private float apexHeight = 2.35f;
@@ -40,9 +43,26 @@ namespace Jackstone
         private float catchTimer;
         private float flickSpeed = 7.5f;
         private float pushStrength = 1f;
+        private PhysicsMaterial bounceMaterial;
 
         public float PushStrength { get { return pushStrength; } }
         public BallData Data { get { return ballData; } }
+
+        private void Halt()
+        {
+            if (body == null)
+            {
+                return;
+            }
+
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+
+            body.isKinematic = true;
+        }
 
         private void Awake()
         {
@@ -82,11 +102,15 @@ namespace Jackstone
             SphereCollider sphere = GetComponent<SphereCollider>();
             if (sphere != null)
             {
-                PhysicsMaterial bounce = new PhysicsMaterial($"{data.displayName} bounce");
-                bounce.bounciness = data.bounciness;
-                bounce.dynamicFriction = 0.45f;
-                bounce.staticFriction = 0.45f;
-                sphere.sharedMaterial = bounce;
+                if (bounceMaterial == null)
+                {
+                    bounceMaterial = new PhysicsMaterial("Jacks ball bounce");
+                    bounceMaterial.dynamicFriction = 0.45f;
+                    bounceMaterial.staticFriction = 0.45f;
+                }
+
+                bounceMaterial.bounciness = data.bounciness;
+                sphere.sharedMaterial = bounceMaterial;
             }
 
             Debug.Log($"[Jacks] Ball applied name={data.displayName} mass={data.mass:F2} bounce={data.bounciness:F2} push={data.pushStrength:F2} flick={data.flickSpeed:F2}");
@@ -106,6 +130,21 @@ namespace Jackstone
             }
 
             float speed = Mathf.Lerp(flickSpeed * 0.22f, flickSpeed * 1.00f, Mathf.Clamp01(power01)) * pushStrength;
+            float power = Mathf.Clamp01(power01);
+            Vector3 start = transform.position;
+            Vector3 target = start + direction;
+            target.y = 0.22f;
+
+            Vector3 flat = target - start;
+            flat.y = 0f;
+            float reach = Mathf.Lerp(0.55f, 1.0f, power);
+            Vector3 landing = start + flat * reach;
+            landing.y = 0.22f;
+
+            float flight = Mathf.Lerp(1.2f, 1.0f, power) * (7.5f / Mathf.Max(1f, flickSpeed));
+            Vector3 launch = (landing - start) / flight;
+            launch.y += 0.5f * gravity * flight;
+            speed = launch.magnitude;
 
             IsFlying = true;
             scattering = true;
@@ -117,12 +156,13 @@ namespace Jackstone
             groundedSent = false;
             tossTime = Time.time;
             MaxHeight = transform.position.y;
+            ScatterPeak = transform.position.y;
 
             body.isKinematic = false;
-            body.linearVelocity = direction.normalized * speed;
+            body.linearVelocity = launch;
             body.angularVelocity = new Vector3(160f, 40f, 260f);
 
-            Debug.Log($"[Jacks] Flick speed={speed:F2} power={power01:F2} dir={direction}");
+            Debug.Log($"[Jacks] Flick speed={speed:F2} power={power01:F2} arc={launch.y:F2} landing={landing}");
         }
 
         public void StopScatter()
@@ -130,9 +170,7 @@ namespace Jackstone
             scattering = false;
             scatterImpact = false;
             IsFlying = false;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.isKinematic = true;
+            Halt();
         }
 
         public void ResetToHand()
@@ -146,10 +184,7 @@ namespace Jackstone
             apexSent = false;
             groundedSent = false;
             tossTime = 0f;
-            body.isKinematic = false;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.isKinematic = true;
+            Halt();
 
             if (handAnchor != null)
             {
@@ -205,9 +240,7 @@ namespace Jackstone
             catching = true;
             catchFrom = transform.position;
             catchTimer = 0f;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.isKinematic = true;
+            Halt();
             Debug.Log("[Jacks] Catch");
         }
 
@@ -215,11 +248,6 @@ namespace Jackstone
         {
             if (IsFlying && !catching)
             {
-                if (scattering && !scatterImpact)
-                {
-                    return;
-                }
-
                 float scale = scattering ? 1f : gravityScale;
                 body.linearVelocity += Vector3.down * (gravity * scale * Time.fixedDeltaTime);
             }
@@ -253,6 +281,7 @@ namespace Jackstone
 
             if (scattering)
             {
+                ScatterPeak = Mathf.Max(ScatterPeak, transform.position.y);
                 return;
             }
 
@@ -278,12 +307,19 @@ namespace Jackstone
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (scattering && collision.contactCount > 0)
+            if (scattering)
             {
-                scatterImpact = true;
+                if (!scatterImpact && collision.contactCount > 0)
+                {
+                    scatterImpact = true;
+                    Debug.Log($"[Jacks] Ball hit the pile at t={FlightTime:F2}s");
+                    ScatterHit?.Invoke();
+                }
+
+                return;
             }
 
-            if (!IsFlying || catching || scattering || groundedSent)
+            if (!IsFlying || catching || groundedSent)
             {
                 return;
             }
@@ -315,9 +351,7 @@ namespace Jackstone
             groundedSent = true;
             float hitTime = FlightTime;
             IsFlying = false;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.isKinematic = true;
+            Halt();
             Debug.Log($"[Jacks] Ball hit the ground {bounceCount} times at t={hitTime:F2}s");
             Grounded?.Invoke();
         }

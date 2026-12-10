@@ -100,9 +100,7 @@ namespace Jackstone
             }
             else
             {
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-                body.isKinematic = true;
+                Halt();
                 body.Sleep();
             }
 
@@ -115,13 +113,27 @@ namespace Jackstone
         public void PlaceAt(Vector3 position, Quaternion rotation)
         {
             EnsurePhysics();
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.isKinematic = true;
+            Halt();
             transform.position = position;
             transform.rotation = rotation;
             body.position = position;
             body.rotation = rotation;
+        }
+
+        private void Halt()
+        {
+            if (body == null)
+            {
+                return;
+            }
+
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+
+            body.isKinematic = true;
         }
 
         public void ResetStone()
@@ -134,9 +146,7 @@ namespace Jackstone
 
             if (body != null)
             {
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-                body.isKinematic = true;
+                Halt();
             }
 
             if (shadow != null)
@@ -173,9 +183,7 @@ namespace Jackstone
 
             if (body != null)
             {
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-                body.isKinematic = true;
+                Halt();
             }
         }
 

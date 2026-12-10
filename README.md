@@ -9,10 +9,10 @@ An individual thematic mobile game for **MOBILE DEV 002 Advanced Mobile Applicat
 | Theme | Philippine Games and Sports |
 | Platform | Android (portrait), also runs in the Unity editor and on Windows |
 | Engine | Unity 6000.6.0f1, Universal Render Pipeline 17.6.0, Input System 1.20.0, uGUI 2.6.0 |
-| Build | 0.4.0 (Android version code 4), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
+| Build | 0.4.1 (Android version code 5), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
 | Application id | `com.mauricio.jackstone` |
 | Repository | https://github.com/shandyanne/Jackstone |
-| Branch and tag | `main`, tag `v0.4` (scatter phase). Previous accepted builds: `v0.3` (Week 13), `v0.2`, `v0.1` |
+| Branch and tag | `main`, tag `v0.4.1` (scatter phase and input fixes). Previous accepted builds: `v0.4`, `v0.3` (Week 13), `v0.2`, `v0.1` |
 
 ## What the game is
 
@@ -49,6 +49,8 @@ rebuilt from the tracked source. This is listed again under known limitations.
 - Ten rounds: Ones (1 jack) up to Tens (10 jacks). Each round: scatter, toss, grab that number, catch.
 - The scatter is rated Mahina (weak), Ayos (good) or Mahusay! (great) from how widely the jacks land.
   A wide, even spread is easier to play; a tight clump is not.
+- A tap on a jack counts as the catch once the required number is in the hand, so the jacks lying
+  on the floor never block the catch.
 - Two jacks within 0.34 m of each other are a touch fault: picking one up fails the round.
 - Catching before the required number is in the hand fails the round.
 - The ball may bounce once: catching it after that bounce is allowed. A second bounce, or losing

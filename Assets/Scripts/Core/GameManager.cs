@@ -333,19 +333,35 @@ namespace Jackstone
 
         private IEnumerator ScatterRoutine()
         {
-            float start = Time.time;
+            float impactDeadline = Time.time + 1.4f;
 
-            yield return new WaitForSeconds(0.12f);
-            DustPuff.Burst(new Vector3(0f, 0.25f, 0f));
+            while (ball != null && !ball.ScatterImpacted && Time.time < impactDeadline)
+            {
+                yield return null;
+            }
+
+            Vector3 impact = new Vector3(0f, 0.22f, 0f);
+
+            if (ball != null)
+            {
+                impact = ball.transform.position;
+                impact.x = Mathf.Clamp(impact.x, -0.9f, 0.9f);
+                impact.y = 0.22f;
+                impact.z = Mathf.Clamp(impact.z, -0.9f, 0.9f);
+            }
+
+            DustPuff.Burst(impact);
 
             if (stones != null && ball != null)
             {
-                stones.ApplyScatterImpulse(new Vector3(0f, 0.2f, 0f), lastScatterPower, ball.PushStrength);
+                stones.ApplyScatterImpulse(impact, lastScatterPower, ball.PushStrength);
             }
 
-            while (Time.time - start < scatterSettleSeconds)
+            float settled = Time.time;
+
+            while (Time.time - settled < scatterSettleSeconds)
             {
-                if (Time.time - start > 0.8f && (stones == null || stones.AllSettled(0.35f)))
+                if (Time.time - settled > 0.7f && (stones == null || stones.AllSettled(0.35f)))
                 {
                     break;
                 }

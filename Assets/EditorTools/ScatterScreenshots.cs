@@ -60,6 +60,7 @@ namespace Jackstone.EditorTools
                 Pile,
                 Aim,
                 Flick,
+                Arc,
                 Rating,
                 Toss,
                 Clear,
@@ -170,6 +171,18 @@ namespace Jackstone.EditorTools
             }
 
             return false;
+        }
+
+        private static bool Arc()
+        {
+            if (Now - phaseStart < 0.45)
+            {
+                return false;
+            }
+
+            Shot("V2b_scatter_arc.png");
+            Debug.Log($"[Scatter] arc shot: state={game.State} ballY={ball.transform.position.y:F2} ballZ={ball.transform.position.z:F2} sinceFlick={Now - phaseStart:F2}s");
+            return true;
         }
 
         private static bool Toss()

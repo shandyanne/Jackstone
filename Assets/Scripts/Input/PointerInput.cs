@@ -105,6 +105,13 @@ namespace Jackstone
                 return;
             }
 
+            if (game.GrabCount >= game.RequiredJacks)
+            {
+                game.TryCatch();
+                consumed = true;
+                return;
+            }
+
             if (stones != null && stones.TryGrabAt(position))
             {
                 consumed = true;
@@ -177,6 +184,13 @@ namespace Jackstone
             if (delta.magnitude <= tapPixels && Time.time - startTime <= maxTapSeconds)
             {
                 Toss(0.55f);
+                return;
+            }
+
+            if (delta.y > tapPixels)
+            {
+                float power = Mathf.Max(0.35f, Mathf.InverseLerp(swipePixels, swipePixels * 4f, delta.y));
+                Toss(power);
             }
         }
 
@@ -228,15 +242,22 @@ namespace Jackstone
             GameManager game = GameManager.Instance;
             Vector2 delta = position - startPosition;
 
-            if (game == null || ball == null || delta.magnitude <= tapPixels)
+            if (game == null || ball == null)
             {
-                Debug.Log("[Jacks] Flick cancelled: drag further toward the pile");
                 return;
             }
 
             Vector3 direction = aimTarget - ball.transform.position;
             direction.y = Mathf.Min(direction.y, -0.3f);
-            game.ScatterFlick(direction, aimPower);
+
+            float power = delta.magnitude <= tapPixels ? 0.45f : aimPower;
+
+            if (delta.magnitude <= tapPixels)
+            {
+                Debug.Log("[Jacks] Tap flick: a tap throws the ball at the pile with a gentle flick");
+            }
+
+            game.ScatterFlick(direction, power);
         }
     }
 }

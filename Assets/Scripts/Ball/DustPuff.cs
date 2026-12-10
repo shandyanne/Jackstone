@@ -47,6 +47,7 @@ namespace Jackstone
 
             GameObject go = new GameObject("DustPuff");
             ParticleSystem ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             ParticleSystem.MainModule main = ps.main;
             main.loop = false;
