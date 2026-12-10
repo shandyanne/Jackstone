@@ -6,6 +6,8 @@ namespace Jackstone
     {
         [SerializeField] private Transform visual;
         [SerializeField] private GameObject shadow;
+        [SerializeField] private Rigidbody body;
+        [SerializeField] private SphereCollider physicsCollider;
         [SerializeField] private float popDuration = 0.15f;
 
         public bool Available { get; private set; } = true;
@@ -14,6 +16,19 @@ namespace Jackstone
         private bool popping;
         private float popTimer;
         private Collider tapCollider;
+
+        public float Speed
+        {
+            get
+            {
+                if (body == null || body.isKinematic)
+                {
+                    return 0f;
+                }
+
+                return body.linearVelocity.magnitude;
+            }
+        }
 
         private void Awake()
         {
@@ -24,6 +39,89 @@ namespace Jackstone
 
             baseScale = visual.localScale;
             tapCollider = GetComponent<Collider>();
+            EnsurePhysics();
+        }
+
+        private void EnsurePhysics()
+        {
+            if (body == null)
+            {
+                body = GetComponent<Rigidbody>();
+            }
+
+            if (body == null)
+            {
+                body = gameObject.AddComponent<Rigidbody>();
+            }
+
+            body.mass = 0.07f;
+            body.linearDamping = 1.1f;
+            body.angularDamping = 2f;
+            body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+
+            if (physicsCollider == null)
+            {
+                SphereCollider existing = null;
+                Collider[] colliders = GetComponents<Collider>();
+                for (int i = 0; i < colliders.Length; i++)
+                {
+                    SphereCollider sphere = colliders[i] as SphereCollider;
+                    if (sphere != null && !sphere.isTrigger)
+                    {
+                        existing = sphere;
+                        break;
+                    }
+                }
+
+                if (existing != null)
+                {
+                    physicsCollider = existing;
+                }
+                else
+                {
+                    physicsCollider = gameObject.AddComponent<SphereCollider>();
+                }
+            }
+
+            physicsCollider.radius = 0.19f;
+            physicsCollider.isTrigger = false;
+        }
+
+        public void SetScatterPhysics(bool active)
+        {
+            EnsurePhysics();
+
+            if (active)
+            {
+                body.isKinematic = false;
+                body.WakeUp();
+            }
+            else
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+                body.Sleep();
+            }
+
+            if (tapCollider != null)
+            {
+                tapCollider.enabled = !active && Available;
+            }
+        }
+
+        public void PlaceAt(Vector3 position, Quaternion rotation)
+        {
+            EnsurePhysics();
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
+            transform.position = position;
+            transform.rotation = rotation;
+            body.position = position;
+            body.rotation = rotation;
         }
 
         public void ResetStone()
@@ -33,6 +131,13 @@ namespace Jackstone
             popping = false;
             popTimer = 0f;
             visual.localScale = baseScale;
+
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+            }
 
             if (shadow != null)
             {
@@ -64,6 +169,13 @@ namespace Jackstone
             if (tapCollider != null)
             {
                 tapCollider.enabled = false;
+            }
+
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
             }
         }
 

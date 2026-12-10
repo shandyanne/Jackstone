@@ -134,11 +134,11 @@ namespace Jackstone.EditorTools
 
         private static void CheckL2()
         {
-            string spaces = PlayerProfile.SanitizeName("  Zed  rich\u0001  ");
+            string spaces = PlayerProfile.SanitizeName("  Shandy  Anne\u0001  ");
             string longName = PlayerProfile.SanitizeName("ABCDEFGHIJKLMNOPQRST");
             string blank = PlayerProfile.SanitizeName("   ");
 
-            bool ok = spaces == "Zed rich" && longName.Length == 16 && longName == "ABCDEFGHIJKLMNOP" && blank == PlayerProfile.DefaultName;
+            bool ok = spaces == "Shandy Anne" && longName.Length == 16 && longName == "ABCDEFGHIJKLMNOP" && blank == PlayerProfile.DefaultName;
             Check("L2", ok, $"spaces='{spaces}' long='{longName}' length={longName.Length} blank='{blank}'");
         }
 
@@ -398,7 +398,19 @@ namespace Jackstone.EditorTools
 
         private static void Line(string text)
         {
-            log.AppendLine(text);
+            log.AppendLine(Anonymise(text));
+        }
+
+        private static string Anonymise(string text)
+        {
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+            if (string.IsNullOrEmpty(home))
+            {
+                return text;
+            }
+
+            return text.Replace(home, "%USERPROFILE%").Replace(home.Replace('\\', '/'), "%USERPROFILE%");
         }
 
         private static void CleanScratch(string scratch)

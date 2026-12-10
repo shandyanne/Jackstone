@@ -49,7 +49,7 @@ namespace Jackstone.EditorTools
 
             EnsureFolders();
             StageCatalog catalog = CreateStages();
-            Material groundMaterial = CreateSolidMaterial("Assets/Materials/Mat_Ground.mat", new Color(0.44f, 0.27f, 0.16f), 0.25f);
+            Material groundMaterial = CreateSolidMaterial("Assets/Materials/Mat_Ground.mat", new Color(0.62f, 0.73f, 0.87f), 0.25f);
             Material ballMaterial = CreateSolidMaterial("Assets/Materials/Mat_Ball.mat", new Color(0.10f, 0.38f, 0.95f), 0.4f);
             Material[] jackMaterials =
             {

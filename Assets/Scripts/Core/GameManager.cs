@@ -14,6 +14,13 @@ namespace Jackstone
         [SerializeField] private StoneSelector stones;
         [SerializeField] private UIManager ui;
         [SerializeField] private AudioManager audio;
+        [SerializeField] private BallCatalog ballCatalog;
+        [SerializeField] private float touchDistance = 0.34f;
+        [SerializeField] private float scatterSettleSeconds = 2.4f;
+
+        public float TouchDistance { get { return touchDistance; } }
+        public int ScatterRating { get; private set; }
+        public BallData CurrentBall { get; private set; }
 
         public GameState State { get; private set; } = GameState.Menu;
         public StageData CurrentStage { get; private set; }
@@ -33,10 +40,27 @@ namespace Jackstone
         private void Awake()
         {
             Instance = this;
+
+            if (ballCatalog == null)
+            {
+                ballCatalog = Resources.Load<BallCatalog>("BallCatalog");
+            }
+
+            CurrentBall = ballCatalog != null ? ballCatalog.Get(0) : null;
+
+            if (CurrentBall == null)
+            {
+                Debug.LogWarning("[Jacks] No ball catalog in Resources; using the scene ball settings");
+            }
         }
 
         private void Start()
         {
+            if (ball != null && CurrentBall != null)
+            {
+                ball.ApplyBall(CurrentBall);
+            }
+
             PlayerProfile.Load();
             BestScore = PlayerProfile.BestScore;
             CurrentStageIndex = 0;
@@ -46,6 +70,7 @@ namespace Jackstone
             if (ball != null)
             {
                 ball.ApexReached += OnBallApex;
+                ball.Bounced += OnBallBounced;
                 ball.Grounded += OnBallGrounded;
                 ball.Lost += OnBallLost;
             }
@@ -66,6 +91,7 @@ namespace Jackstone
             }
 
             ball.ApexReached -= OnBallApex;
+            ball.Bounced -= OnBallBounced;
             ball.Grounded -= OnBallGrounded;
             ball.Lost -= OnBallLost;
         }
@@ -81,11 +107,6 @@ namespace Jackstone
             {
                 Debug.Log($"[Jackstone] Toss ignored in state {State}");
                 return false;
-            }
-
-            if (stones != null)
-            {
-                stones.ResetAll();
             }
 
             roundStartTime = Time.time;
@@ -135,12 +156,11 @@ namespace Jackstone
             lastRoundWon = false;
             runStartTime = Time.time;
             PrepareStage();
-            SetState(GameState.Ready);
+            BeginScatterPhase();
 
             if (ui != null)
             {
                 ui.ShowHud();
-                ui.SetHint("hintReady");
             }
 
             Debug.Log("[Jacks] GameStart");
@@ -177,12 +197,11 @@ namespace Jackstone
             }
 
             PrepareStage();
-            SetState(GameState.Ready);
+            BeginScatterPhase();
 
             if (ui != null)
             {
                 ui.ShowHud();
-                ui.SetHint("hintReady");
             }
 
             Debug.Log($"[Jacks] Round {CurrentStage.stageNumber} {CurrentStage.stageName}");
@@ -196,12 +215,11 @@ namespace Jackstone
             }
 
             PrepareStage();
-            SetState(GameState.Ready);
+            BeginScatterPhase();
 
             if (ui != null)
             {
                 ui.ShowHud();
-                ui.SetHint("hintReady");
             }
 
             Debug.Log($"[Jacks] Retry round {CurrentStage.stageName}");
@@ -218,12 +236,11 @@ namespace Jackstone
             CurrentStageIndex = Mathf.Clamp(index, 0, StageCount - 1);
             lastRoundWon = false;
             PrepareStage();
-            SetState(GameState.Ready);
+            BeginScatterPhase();
 
             if (ui != null)
             {
                 ui.ShowHud();
-                ui.SetHint("hintReady");
             }
 
             Debug.Log($"[Jacks] JumpToStage {CurrentStage.stageName}");
@@ -246,6 +263,144 @@ namespace Jackstone
             }
 
             Debug.Log($"[Jacks] Profile open player={PlayerProfile.PlayerName} runs={PlayerProfile.Runs} best={PlayerProfile.BestScore}");
+        }
+
+        private void BeginScatterPhase()
+        {
+            if (stones != null)
+            {
+                stones.ResetAll();
+            }
+
+            if (ball != null)
+            {
+                ball.ResetToHand();
+
+                if (CurrentBall != null)
+                {
+                    ball.ApplyBall(CurrentBall);
+                }
+            }
+
+            ScatterRating = 0;
+            SetState(GameState.Scatter);
+
+            if (ui != null)
+            {
+                ui.SetPower(0f);
+                ui.SetRating(string.Empty, Color.white);
+                ui.SetHint("hintFlick");
+            }
+
+            Debug.Log($"[Jacks] Scatter phase round={CurrentStage?.stageName} ball={CurrentBall?.displayName}");
+        }
+
+        public bool CanAim { get { return State == GameState.Scatter; } }
+
+        public bool ScatterFlick(Vector3 direction, float power01)
+        {
+            if (State != GameState.Scatter || ball == null)
+            {
+                Debug.Log($"[Jacks] Scatter flick ignored in state {State}");
+                return false;
+            }
+
+            if (stones != null)
+            {
+                stones.SetScatterPhysics(true);
+            }
+
+            ball.Flick(direction, power01);
+            lastScatterPower = Mathf.Clamp01(power01);
+            SetState(GameState.ScatterFlight);
+
+            if (ui != null)
+            {
+                ui.SetPower(0f);
+                ui.SetHint(string.Empty);
+            }
+
+            if (audio != null)
+            {
+                audio.Play(Sfx.Toss);
+            }
+
+            StartCoroutine(ScatterRoutine());
+            return true;
+        }
+
+        private float lastScatterPower = 0.5f;
+
+        private IEnumerator ScatterRoutine()
+        {
+            float start = Time.time;
+
+            yield return new WaitForSeconds(0.12f);
+            DustPuff.Burst(new Vector3(0f, 0.25f, 0f));
+
+            if (stones != null && ball != null)
+            {
+                stones.ApplyScatterImpulse(new Vector3(0f, 0.2f, 0f), lastScatterPower, ball.PushStrength);
+            }
+
+            while (Time.time - start < scatterSettleSeconds)
+            {
+                if (Time.time - start > 0.8f && (stones == null || stones.AllSettled(0.35f)))
+                {
+                    break;
+                }
+
+                yield return new WaitForSeconds(0.1f);
+            }
+
+            if (stones != null)
+            {
+                stones.ClampAndFreeze();
+            }
+
+            if (ball != null)
+            {
+                ball.StopScatter();
+            }
+
+            float spread = stones != null ? stones.AverageDistance() : 0f;
+            ScatterRating = spread >= 1.05f ? 3 : spread >= 0.85f ? 2 : 1;
+
+            string key = ScatterRating == 3 ? "ratingGreat" : ScatterRating == 2 ? "ratingGood" : "ratingWeak";
+            Color color = ScatterRating == 3 ? new Color(0.55f, 0.95f, 0.6f) : ScatterRating == 2 ? new Color(1f, 0.86f, 0.4f) : new Color(1f, 0.55f, 0.5f);
+
+            if (ui != null)
+            {
+                ui.SetRating(Strings.Get(key), color);
+            }
+
+            Debug.Log($"[Jacks] Scatter settled spread={spread:F2} rating={ScatterRating} ({key})");
+
+            yield return new WaitForSeconds(1.1f);
+
+            if (ui != null)
+            {
+                ui.SetRating(string.Empty, Color.white);
+                ui.SetHint("hintReady");
+            }
+
+            if (ball != null)
+            {
+                ball.ResetToHand();
+            }
+
+            SetState(GameState.Ready);
+        }
+
+        public void RegisterTouch()
+        {
+            if (State != GameState.Toss && State != GameState.Pickup)
+            {
+                return;
+            }
+
+            Debug.Log("[Jacks] Touch fault: two jacks were touching");
+            FailRound("touch");
         }
 
         public void CloseProfile()
@@ -330,6 +485,21 @@ namespace Jackstone
             }
         }
 
+        private void OnBallBounced()
+        {
+            if (State != GameState.Toss && State != GameState.Pickup)
+            {
+                return;
+            }
+
+            Debug.Log($"[Jacks] Bounce {ball.BounceCount} - one bounce is allowed, the next one ends the round");
+
+            if (ui != null && GrabCount >= RequiredJacks)
+            {
+                ui.SetHint("hintCatch");
+            }
+        }
+
         private void OnBallGrounded()
         {
             if (State != GameState.Toss && State != GameState.Pickup)
@@ -337,6 +507,7 @@ namespace Jackstone
                 return;
             }
 
+            Debug.Log($"[Jacks] Bounce {ball.BounceCount} - the ball came down twice");
             FailRound("bounced");
         }
 
@@ -352,7 +523,8 @@ namespace Jackstone
 
             float elapsed = roundStartTime > 0f ? Time.time - roundStartTime : 0f;
             int speedBonus = Mathf.Clamp(Mathf.RoundToInt(90f - elapsed * 30f), 0, 90);
-            Score += 100 + speedBonus;
+            int scatterBonus = ScatterRating * 10;
+            Score += 100 + speedBonus + scatterBonus;
 
             if (Score > BestScore)
             {
@@ -365,7 +537,7 @@ namespace Jackstone
                 audio.Play(Sfx.Win);
             }
 
-            Debug.Log($"[Jacks] RoundClear {CurrentStage.stageName} time={elapsed:F2}s bonus={speedBonus} score={Score} best={BestScore}");
+            Debug.Log($"[Jacks] RoundClear {CurrentStage.stageName} time={elapsed:F2}s bonus={speedBonus} scatter={scatterBonus} score={Score} best={BestScore}");
             SetState(GameState.Result);
 
             if (ui != null)

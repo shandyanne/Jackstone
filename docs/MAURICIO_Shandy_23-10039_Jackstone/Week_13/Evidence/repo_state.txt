@@ -23,8 +23,7 @@ What is in the repository and what is not:
 - Tracked: Assets/ (scripts, scene, materials, meshes, stage assets), Packages/,
   ProjectSettings/, README.md, and this Week 13 package under docs/.
 - Ignored: Library/, Temp/, Logs/, UserSettings/, build artefacts (*.apk, *.aab), and
-  /docs/reference document/ plus /docs/*.docx, which hold 460 MB of another project's
-  reference material that must not be part of this game's history.
-- The reference folder was staged by mistake in one local commit before this submission. That
-  commit was never pushed; the branch was reset to e9ca45c before the Week 13 work started, so
-  the published history contains none of those files.
+  /docs/reference document/ plus /docs/*.docx, the course reference material kept in the local
+  docs folder that must not be part of this game's history.
+- The reference folder was never committed. The published history starts at the v0.1 prototype, so
+  it contains none of those files.

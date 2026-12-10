@@ -45,7 +45,7 @@ Expected last line of the log:
 
 Expected values, for a quick diff against a fresh run:
   L1  file=False name=PLAYER runs=0 board=0
-  L2  spaces='Zed rich' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER'
+L2  spaces='Shandy Anne' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER'
   L3  file=True sig=True name='Shandy Mauricio' error=''
   L4  refused=True quarantined=True error='the signature does not match the contents ...'
   L5  refused=True error='the file is not valid JSON (...)'

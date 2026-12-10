@@ -18,6 +18,9 @@ namespace Jackstone
         private Text hintText;
         private Text scoreText;
         private Text bestText;
+        private GameObject powerRoot;
+        private Image powerFill;
+        private Text ratingText;
         private Text menuTitle;
         private Text menuSubtitle;
         private Text menuBestText;
@@ -78,6 +81,8 @@ namespace Jackstone
         public void ShowHud()
         {
             complete = false;
+            SetPower(0f);
+            SetRating(string.Empty, Color.white);
 
             if (menuRoot != null) menuRoot.SetActive(false);
             if (resultRoot != null) resultRoot.SetActive(false);
@@ -234,6 +239,26 @@ namespace Jackstone
         {
             hudRoot = NewRoot("HUD", parent, null);
 
+            GameObject bar = new GameObject("PowerBar", typeof(RectTransform), typeof(Image));
+            bar.transform.SetParent(hudRoot.transform, false);
+            Place(bar.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 168f), new Vector2(700f, 26f));
+            bar.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.45f);
+
+            GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(bar.transform, false);
+            RectTransform fillRect = fill.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            powerFill = fill.GetComponent<Image>();
+            powerFill.type = Image.Type.Filled;
+            powerFill.fillMethod = Image.FillMethod.Horizontal;
+            powerFill.fillAmount = 0f;
+            powerFill.color = new Color(1f, 0.86f, 0.4f);
+            powerRoot = bar;
+            bar.SetActive(false);
+
             stageText = NewText("Stage", hudRoot.transform, 54, new Color(0.92f, 0.97f, 1f), TextAnchor.MiddleCenter);
             Place(stageText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(960f, 90f));
 
@@ -250,6 +275,35 @@ namespace Jackstone
             bestText = NewText("Best", hudRoot.transform, 40, new Color(0.92f, 0.97f, 1f), TextAnchor.MiddleRight);
             Place(bestText.rectTransform, new Vector2(1f, 0f), new Vector2(-40f, 90f), new Vector2(480f, 60f));
             bestText.rectTransform.pivot = new Vector2(1f, 0.5f);
+
+            ratingText = NewText("Rating", hudRoot.transform, 64, Color.white, TextAnchor.MiddleCenter);
+            Place(ratingText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -352f), new Vector2(960f, 90f));
+            ratingText.gameObject.SetActive(false);
+        }
+
+        public void SetPower(float value01)
+        {
+            if (powerRoot != null)
+            {
+                powerRoot.SetActive(value01 > 0.001f);
+            }
+
+            if (powerFill != null)
+            {
+                powerFill.fillAmount = Mathf.Clamp01(value01);
+            }
+        }
+
+        public void SetRating(string text, Color color)
+        {
+            if (ratingText == null)
+            {
+                return;
+            }
+
+            ratingText.text = text;
+            ratingText.color = color;
+            ratingText.gameObject.SetActive(!string.IsNullOrEmpty(text));
         }
 
         private void BuildMenu(Transform parent)

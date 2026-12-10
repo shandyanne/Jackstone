@@ -1,10 +1,10 @@
 Jackstone Week 13 PT5 checks
 unity=6000.6.0f1 platform=WindowsEditor batch=False
-scratch=C:/Users/Zedrich/AppData/LocalLow/Shandy Mauricio/Jackstone\Jacks_week13_scratch
-realProfile=C:/Users/Zedrich/AppData/LocalLow/Shandy Mauricio/Jackstone\Jacks\profile.json (never opened by these checks)
+scratch=%USERPROFILE%/AppData/LocalLow/Shandy Mauricio/Jackstone\Jacks_week13_scratch
+realProfile=%USERPROFILE%/AppData/LocalLow/Shandy Mauricio/Jackstone\Jacks\profile.json (never opened by these checks)
 
 PASS  L1  fresh load file=False name=PLAYER runs=0 board=0
-PASS  L2  spaces='Zed rich' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER'
+PASS  L2  spaces='Shandy Anne' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER'
 PASS  L3  file=True sig=True name='Shandy Mauricio' error=''
 PASS  L4  refused=True quarantined=True name='PLAYER' error='the signature does not match the contents (the file was edited by hand) - the file was moved to profile.json.bad'
 PASS  L5  refused=True name='PLAYER' error='the file is not valid JSON (JSON parse error: Missing a closing quotation mark in string.) - the file was moved to profile.json.bad'
@@ -12,7 +12,7 @@ PASS  L6  refused=True error='the save uses schema 6, newer than this build's 1 
 PASS  L7  loaded=True best=0 misses=0 clears=0 board=2 first=250
 PASS  L8  top5=True first=600 count=5 tie=True tieMillis=3000
 PASS  L9  returned=True file=False name='PLAYER' runs=0 board=0
-PASS  L10  saved=False error='could not write C:/Users/Zedrich/AppData/LocalLow/Shandy Mauricio/Jackstone\Jacks_week13_scratch\blocked\profile.json: Cannot create 'C:\Users\Zedrich\AppData\LocalLow\Shandy Mauricio\Jackstone\Jacks_week13_scratch\blocked' because a file or directory with the same name already exists.'
+PASS  L10  saved=False error='could not write %USERPROFILE%/AppData/LocalLow/Shandy Mauricio/Jackstone\Jacks_week13_scratch\blocked\profile.json: Cannot create '%USERPROFILE%\AppData\LocalLow\Shandy Mauricio\Jackstone\Jacks_week13_scratch\blocked' because a file or directory with the same name already exists.'
 PASS  L11  saltBytes=24 refusedOnOtherSalt=True restored=True
 PASS  L12  best=1234 file=True name='PLAYER'
 PASS  L13  runs=2 clears=1 board=2

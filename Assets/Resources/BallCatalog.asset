@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 343d111d83c1646449f3e6bdc82b0c6a, type: 3}
+  m_Name: BallCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Jackstone.BallCatalog
+  balls:
+  - {fileID: 11400000, guid: ae0a6f5a106d3a448bd8d68f6ee92bef, type: 2}
+  - {fileID: 11400000, guid: be5ddbbea29977d4c882209354e187c2, type: 2}
+  - {fileID: 11400000, guid: 88f8387df81acde4e87ec8074e1595fc, type: 2}

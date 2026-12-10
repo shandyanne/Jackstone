@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Game | Jackstone (displayed as **JACKS**) |
-| Student | Shandy Mauricio, 23-10039 |
+| Student | Shandy Anne Mauricio, 23-10039 |
 | Course | MOBILE DEV 002 Advanced Mobile Application Development, Module 5 |
 | Theme | Philippine Games and Sports |
 | Week | 13 - Secure Player Data and Responsible Development |
@@ -159,7 +159,7 @@ is deleted at the end.
 | # | What it proves | Expected | Actual | Status |
 |---|---|---|---|---|
 | L1 | A fresh install has no file and no record | `PLAYER`, 0 runs, empty board | file=False name=PLAYER runs=0 board=0 | PASS |
-| L2 | Names are cleaned before they are stored | `Zed rich`, 16 characters, `PLAYER` for blanks | spaces='Zed rich' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER' | PASS |
+| L2 | Names are cleaned before they are stored | `Shandy Anne`, 16 characters, `PLAYER` for blanks | spaces='Shandy Anne' long='ABCDEFGHIJKLMNOP' length=16 blank='PLAYER' | PASS |
 | L3 | Save then load round-trips and signs | name kept, no error, `sig` present | file=True sig=True name='Shandy Mauricio' error='' | PASS |
 | L4 | A hand-edited save is refused and quarantined | refused, `.bad` written, defaults | refused=True quarantined=True error names the signature | PASS |
 | L5 | A corrupted save is refused | refused, defaults, error set | refused=True error='the file is not valid JSON (...)' | PASS |

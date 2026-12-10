@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Game | Jackstone (displayed as **JACKS**) |
-| Student | Shandy Mauricio, 23-10039 |
+| Student | Shandy Anne Mauricio, 23-10039 |
 | Course | MOBILE DEV 002 Advanced Mobile Application Development, Module 5 |
 | Theme | Philippine Games and Sports |
 | Week | 13 - Secure Player Data and Responsible Development |

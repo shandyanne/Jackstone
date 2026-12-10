@@ -4,6 +4,8 @@ namespace Jackstone
     {
         Menu,
         Profile,
+        Scatter,
+        ScatterFlight,
         Ready,
         Toss,
         Pickup,

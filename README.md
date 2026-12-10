@@ -9,16 +9,18 @@ An individual thematic mobile game for **MOBILE DEV 002 Advanced Mobile Applicat
 | Theme | Philippine Games and Sports |
 | Platform | Android (portrait), also runs in the Unity editor and on Windows |
 | Engine | Unity 6000.6.0f1, Universal Render Pipeline 17.6.0, Input System 1.20.0, uGUI 2.6.0 |
-| Build | 0.3.0 (Android version code 3), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
+| Build | 0.4.0 (Android version code 4), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
 | Application id | `com.mauricio.jackstone` |
 | Repository | https://github.com/shandyanne/Jackstone |
-| Branch and tag | `main`, tag `v0.3` (Week 13). Previous accepted build: `e9ca45c`, tag `v0.2` |
+| Branch and tag | `main`, tag `v0.4` (scatter phase). Previous accepted builds: `v0.3` (Week 13), `v0.2`, `v0.1` |
 
 ## What the game is
 
-Jackstone is the Filipino street game played with a small ball and ten jacks. The player tosses
-the ball, picks up jacks from the ground with one hand and catches the ball after it bounces.
-The game runs Ones, Twos, Threes and so on to Tens: round 1 asks for one jack, round 10 for all ten.
+Jackstone is the Filipino street game played with a small ball and ten jacks. Each round opens with
+a scatter: the player flicks the ball into the pile, and the jacks spread the way a real throw would
+spread them. Then the player tosses the ball, picks up jacks from the ground with one hand and
+catches the ball after one bounce. The game runs Ones, Twos, Threes and so on to Tens: round 1 asks
+for one jack, round 10 for all ten.
 
 ## How to install and run
 
@@ -36,6 +38,7 @@ rebuilt from the tracked source. This is listed again under known limitations.
 
 | Action | Input |
 |---|---|
+| Scatter the pile | Drag toward the pile and release; the aim line and power meter show the flick |
 | Toss the ball | Swipe up, or tap anywhere on the ground |
 | Pick up jacks | Tap a jack, or drag across several jacks |
 | Catch the ball | Tap anywhere once the required jacks are in the hand |
@@ -43,11 +46,22 @@ rebuilt from the tracked source. This is listed again under known limitations.
 
 ## Rules
 
-- Ten rounds: Ones (1 jack) up to Tens (10 jacks). Each round: toss, grab that number, catch.
+- Ten rounds: Ones (1 jack) up to Tens (10 jacks). Each round: scatter, toss, grab that number, catch.
+- The scatter is rated Mahina (weak), Ayos (good) or Mahusay! (great) from how widely the jacks land.
+  A wide, even spread is easier to play; a tight clump is not.
+- Two jacks within 0.34 m of each other are a touch fault: picking one up fails the round.
 - Catching before the required number is in the hand fails the round.
-- Letting the ball touch the ground, or losing it, fails the round.
-- A clear is worth 100 points plus a speed bonus of up to 90; a miss costs 25.
+- The ball may bounce once: catching it after that bounce is allowed. A second bounce, or losing
+  the ball, fails the round.
+- A clear is worth 100 points plus a speed bonus of up to 90 plus 10 to 30 for the scatter; a miss costs 25.
 - The best score, the number of runs and the five best runs are kept in the on-device profile.
+
+## Ball stats
+
+The ball is a data asset (`Assets/Scripts/Data/BallData.cs`) held in
+`Assets/Resources/BallCatalog.asset`. Three are defined - Light (0.14 mass, 0.75 push), Medium
+(0.20 mass, 1.00 push, the default) and Heavy (0.32 mass, 1.35 push) - and the medium ball is the
+one in play. Add a ball with **Create > Jackstone > Ball Data** and drop it into the catalogue.
 
 ## Where the player data lives
 
@@ -62,10 +76,12 @@ has no account, no network calls and no analytics. **RESET** in the profile pane
 ## Known limitations
 
 - No Android APK is committed; the build settings are recorded and the build can be produced from the source.
-- No pause or settings screen yet (planned with the Week 14 usability work).
+- No pause or settings screen yet (planned with the Week 14 usability work), and no ball-selection
+  screen: the light and heavy balls exist as data but cannot be chosen in play.
 - The profile signature proves the save was written by this install; it is integrity, not encryption.
 - Tested in the editor at 1080x1920 and on desktop; on-device testing on a low-end phone is still open.
 - The sky is a flat camera colour rather than a skybox, and shadows are off for mobile cost.
+- The scatter uses real physics, so the same flick can land a few centimetres apart between runs.
 
 ## Credits
 
@@ -73,3 +89,10 @@ All code, scene setup, materials and audio in this project are original work for
 where noted in `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_13/Mauricio_Shandy_PT5.md` (responsible
 development record). The rules follow the traditional jackstone rules described in the course reading
 and in the Britannica entry on jacks.
+
+## Documentation
+
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_13/` - Week 13 package (SA5, PT5, reflection) and
+  its evidence, including the play-mode check log.
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Release_0.4/` - what the scatter phase does, with five
+  screenshots and the 41-check scatter log.

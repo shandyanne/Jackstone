@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Name | Shandy Mauricio, 23-10039 |
+| Name | Shandy Anne Mauricio, 23-10039 |
 | Game | Jackstone (shown in the game as JACKS) |
 | Theme | Philippine Games and Sports |
 | Week | 13 - Secure Player Data and Responsible Development |
@@ -93,4 +93,7 @@ check scripts and to help with the wording of these documents. I compiled, ran a
 change, found the problems above by looking at the screenshots and the log, and can explain every
 file and check named here.
 
-![Shandy Mauricio](Evidence/signature.png)
+![Shandy Anne Mauricio](Evidence/signature.png)
+
+**Shandy Anne Mauricio**
+Signature over Printed Name
