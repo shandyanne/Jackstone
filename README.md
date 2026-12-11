@@ -22,6 +22,25 @@ spread them. Those spots stay for the whole run; the player then tosses the ball
 the ground with one hand and catches the ball after one bounce. The game runs Ones, Twos, Threes and
 so on to Tens: round 1 asks for one jack, round 10 for all ten.
 
+## What it looks like
+
+All six from the 1.0.0 build, captured at 1080 x 1920 in portrait.
+
+| Title screen | How to play |
+|---|---|
+| <img src="docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/Evidence/S1_title.png" width="300" alt="Title screen showing JACKS and v1.0.0"> | <img src="docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/Evidence/S2_how_to_play.png" width="300" alt="How to play screen"> |
+| PLAY, PROFILE, HOW TO PLAY, CREDITS, EXIT, and the version line. | Every rule on one screen. |
+
+| Credits | A round in progress |
+|---|---|
+| <img src="docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/Evidence/S3_credits.png" width="300" alt="Credits screen"> | <img src="docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/Evidence/S4_round.png" width="300" alt="A round in progress on stage ONES"> |
+| Author, course and theme. | Stage ONES: the ball is up, the count and the score are live. |
+
+| Round clear | Pause |
+|---|---|
+| <img src="docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/Evidence/S5_round_clear.png" width="300" alt="Round clear screen"> | <img src="docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/Evidence/S6_pause.png" width="300" alt="Pause panel"> |
+| The round is bagged and the next stage unlocks. | RESUME, RESTART RUN, QUIT TO TITLE. |
+
 ## How to install and run
 
 **In the editor:** open the project in Unity 6000.6.0f1, open `Assets/Scenes/Jackstone.unity`
@@ -32,7 +51,9 @@ connected. The project already carries the Android player settings above; Androi
 with the SDK, NDK and OpenJDK modules must be installed with the editor.
 
 There is no APK in this repository: build artefacts are ignored by `.gitignore` because they can be
-rebuilt from the tracked source. This is listed again under known limitations.
+rebuilt from the tracked source. The 1.0.0 pair sits untracked on the build machine inside
+`docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/` — APK 44,172,304 bytes, md5 `950bda15…`, and bundle
+44,082,885 bytes, md5 `d840be74…` — beside the build record that documents them.
 
 ## Controls
 
@@ -79,11 +100,17 @@ has no account, no network calls and no analytics. **RESET** in the profile pane
 
 ## Known limitations
 
-- No Android APK is committed; the build settings are recorded and the build can be produced from the source.
-- No pause or settings screen yet (planned with the Week 14 usability work), and no ball-selection
-  screen: the light and heavy balls exist as data but cannot be chosen in play.
+- No Android APK is committed; the 1.0.0 pair sits untracked in `Week_18/` and rebuilds from the source.
+- Both 1.0.0 artefacts are debug-signed: they install and run, but they cannot be published until a
+  release keystore exists. The app icon is still Unity's default.
+- No settings or ball-selection screen: the light and heavy balls exist as data but cannot be chosen in play.
 - The profile signature proves the save was written by this install; it is integrity, not encryption.
-- Tested in the editor at 1080x1920 and on desktop; on-device testing on a low-end phone is still open.
+- Tested in the editor at 1080x1920 and on desktop. No phone has ever been attached, so running on a
+  low-end handset is still open.
+- The bundle declares `android.permission.INTERNET` although the game makes no network calls; it comes
+  from Unity's automatic Android internet-access setting.
+- Eight open items are tracked in
+  `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/Mauricio_Shandy_Open_Items.md`.
 - The sky is a flat camera colour rather than a skybox, and shadows are off for mobile cost.
 - The scatter uses real physics, so the same flick can land a few centimetres apart between runs.
 - A bad scatter stays for the whole run, which is the rule of the game but also a hard start.
@@ -104,7 +131,7 @@ and in the Britannica entry on jacks.
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_14/` - the usability and accessibility package (SA6,
   PT6, reflection) with the measured audit log and four screenshots.
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_15/` - the AS3 milestone package: the milestone
-  record and the reflection (markdown, HTML and PDF) with six screenshots and the scatter, profile
+  record and the reflection (markdown and PDF) with six screenshots and the scatter, profile
   and usability logs behind every number it quotes.
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_17/` - the release candidate: PT7, the technical
   documentation, the user guide, the evidence index, the signed reflection, and the build, freeze,

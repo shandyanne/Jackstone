@@ -32,17 +32,17 @@ A small ball goes up. Before it comes down you pick stones off the ground, then
 catch the ball after one bounce. That is the whole game — and it gets harder
 every round.
 
-Ten stages, in the traditional names: Isahan, Dalawahan, Tatluhan, Apatan,
-Limahan, Animahan, Pitohan, Walohan, Siyam na, Sampuan. Stage one asks for one
-stone per toss. Stage ten asks for ten. Clear all ten and the run is yours.
+Ten stages, ONES to TENS: stage one asks for one stone per toss, stage ten asks
+for all ten. The stage name and the count are on screen the whole time. Clear all
+ten and the run is yours.
 
 One thumb is enough. Swipe up to toss, tap the stones to grab, catch the ball
 before it bounces twice. The count in the corner always tells you how many the
 stage wants, so you never have to remember.
 
 - Ten stages, one to ten stones
-- Best score and best stage kept between sessions
-- Built for cheap phones: about 42 MB, 60 frames a second, no downloads after install
+- Best score, runs and clears kept between sessions, with the five best runs listed
+- Built for cheap phones: about 42 MB, no downloads after install, no network needed
 - Plays in portrait, in two to five minute sessions, with no account and no network
 
 No ads. No purchases. Nothing collected, nothing sent.
@@ -81,7 +81,7 @@ It is listed as an open item rather than quietly ignored.
 | `Evidence/S1_title.png` | JACKS, built on the Filipino street game of jackstone |
 | `Evidence/S2_how_to_play.png` | Toss, grab, catch — the whole rule set on one screen |
 | `Evidence/S3_credits.png` | Made by Shandy Anne Mauricio, for the Philippine Games and Sports theme |
-| `Evidence/S4_round.png` | One stone, one toss: stage Isahan |
+| `Evidence/S4_round.png` | One stone, one toss: stage ONES |
 | `Evidence/S5_round_clear.png` | The round is bagged and the next stage unlocks |
 | `Evidence/S6_pause.png` | Pause at any time; the run is kept if you leave |
 
@@ -104,8 +104,8 @@ reads `v1.0.0` so the screenshots cannot drift away from the binary.
 
 ```
 JACKS collects nothing. It has no account, no analytics, no advertising and no
-server. The only data it writes is your best score and best stage, stored on the
-phone itself, and uninstalling the app removes it.
+server. The only data it writes is your best score, your runs and clears, and the
+five best runs, stored on the phone itself, and uninstalling the app removes it.
 ```
 
 ## 8. Before this page goes live
