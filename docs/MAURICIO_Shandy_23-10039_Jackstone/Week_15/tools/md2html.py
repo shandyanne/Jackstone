@@ -41,7 +41,10 @@ hr { border: none; border-top: 1px solid #d5dde8; margin: 5mm 0; }
 figure { margin: 3mm 0 4mm 0; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 100%; max-height: 118mm; border: 1px solid #c3cedd; }
 figcaption { font-size: 8.5pt; color: #56627a; margin-top: 1.5mm; line-height: 1.3; }
-img.signature { max-height: 22mm; max-width: 58mm; border: none; margin-top: 2mm; }
+.signature-block { margin: 6mm 0 1mm 0; page-break-inside: avoid; }
+.sig-crop { display: block; width: 40mm; height: 15mm; overflow: hidden; }
+.sig-crop img { display: block; width: 75.6mm; max-width: none; border: none;
+                margin: -3.9mm 0 0 -9.5mm; }
 """
 
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -77,8 +80,16 @@ def convert(markdown: str, base: pathlib.Path) -> str:
         image = IMAGE_RE.match(line.strip())
         if image:
             alt, rel = image.group(1), image.group(2)
-            caption = "" if "signature" in rel.lower() else f"<figcaption>{inline(alt)}</figcaption>"
-            out.append(f"<figure>{image_tag(alt, rel, base)}{caption}</figure>")
+            if "signature" in rel.lower():
+                # A signature belongs over the printed name that follows it, not centred
+                # in the column. The crop trims the transparent margin inside the PNG so
+                # the ink starts on the same left edge as the name below it.
+                out.append('<div class="signature-block"><span class="sig-crop">'
+                           f'{image_tag(alt, rel, base)}</span></div>')
+                i += 1
+                continue
+            out.append(f"<figure>{image_tag(alt, rel, base)}"
+                       f"<figcaption>{inline(alt)}</figcaption></figure>")
             i += 1
             continue
 
