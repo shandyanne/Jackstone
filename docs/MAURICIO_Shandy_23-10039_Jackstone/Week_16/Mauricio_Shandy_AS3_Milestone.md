@@ -123,8 +123,10 @@ changed.
 ## 9. How to reproduce
 
 1. Open the project in Unity 6000.6.0f1 and open `Assets/Scenes/Jackstone.unity`.
-2. Press Play, then Tools > Week 16 > Run Performance Capture. It writes `Evidence/raw_csv/*.csv` and
-   `Evidence/perf_summary.txt`, then stops the game.
+2. Press Play, then Tools > Week 16 > Run Performance Capture. It writes one CSV per frame set into
+   `Evidence/raw_csv/` and the summary into `Evidence/perf_summary.txt`, then stops the game. The raw
+   CSVs are regenerable and are not kept in the repository; every number quoted here comes from the
+   summaries, which are.
 3. Tools > Week 17 > Build Release Candidate APK and Build Release Candidate AAB write the two
    artefacts and their md5s into `Evidence/`.
 4. Tools > Jackstone > Run Scatter Checks re-runs the 59-check regression.

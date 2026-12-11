@@ -26,6 +26,7 @@
 
 # Aura tooling state
 /.Aura/
+/Assets/.Aura/
 
 # OS and crash dumps
 .DS_Store
@@ -38,6 +39,9 @@ sysinfo.txt
 
 # Verification screenshots
 /Assets/Screenshots/
+
+# Regenerable per-frame captures (the summaries beside them are kept)
+raw_csv/
 
 # Course reference material (not part of the game)
 /docs/reference document/

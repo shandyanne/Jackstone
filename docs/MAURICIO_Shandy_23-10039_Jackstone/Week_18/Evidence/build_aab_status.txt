@@ -1,0 +1,1 @@
+result=Succeeded errors=0 warnings=0 seconds=211 file=E:\shandyjackstone\Jackstone\Builds\J1_Jackstone_1.0.0.aab bytes=44082885 md5=d840be74cf7bc6d1e5b67de932484e8c

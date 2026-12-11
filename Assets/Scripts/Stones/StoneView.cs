@@ -218,6 +218,15 @@ namespace Jackstone
             }
 
             Vector3 position = transform.position;
+
+            if (!popping && Mathf.Abs(position.x - shadowAnchorX) < 0.0005f &&
+                Mathf.Abs(position.z - shadowAnchorZ) < 0.0005f)
+            {
+                return;
+            }
+
+            shadowAnchorX = position.x;
+            shadowAnchorZ = position.z;
 #if UNITY_EDITOR
             ShadowWrites++;
 #endif
@@ -234,5 +243,7 @@ namespace Jackstone
 #if UNITY_EDITOR
         public static int ShadowWrites;
 #endif
+        private float shadowAnchorX = float.NaN;
+        private float shadowAnchorZ = float.NaN;
     }
 }

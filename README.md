@@ -9,10 +9,10 @@ An individual thematic mobile game for **MOBILE DEV 002 Advanced Mobile Applicat
 | Theme | Philippine Games and Sports |
 | Platform | Android (portrait), also runs in the Unity editor and on Windows |
 | Engine | Unity 6000.6.0f1, Universal Render Pipeline 17.6.0, Input System 1.20.0, uGUI 2.6.0 |
-| Build | 0.5.0 (Android version code 6), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
+| Build | 1.0.0 (Android version code 8), IL2CPP, ARMv7 + ARM64, minimum SDK 26 |
 | Application id | `com.mauricio.jackstone` |
 | Repository | https://github.com/shandyanne/Jackstone |
-| Branch and tag | `main`, tag `v0.5` (usability and accessibility). Previous accepted builds: `v0.4.1`, `v0.4`, `v0.3` (Week 13), `v0.2`, `v0.1` |
+| Branch and tag | `main`, tag `v1.0.0` (final submission). Earlier builds: `v1.0.0-rc1`, `v0.5` (usability and accessibility), `v0.4.1`, `v0.4`, `v0.3` (Week 13), `v0.2`, `v0.1` |
 
 ## What the game is
 
@@ -112,3 +112,6 @@ and in the Britannica entry on jacks.
 - `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_16/` - the performance and packaging activity: the
   profiling harness, the uncapped capture and control run, the bottleneck table, the 59-check
   regression, and the `.aab` bundle built beside the APK.
+- `docs/MAURICIO_Shandy_23-10039_Jackstone/Week_18/` - the final build: the build record, the store
+  listing, the AS3 final performance record and the signed reflection, with the 1.0.0 APK and bundle,
+  six portrait screenshots, and the regression and audit logs the documents quote.

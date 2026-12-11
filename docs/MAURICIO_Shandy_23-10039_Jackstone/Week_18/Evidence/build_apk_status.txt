@@ -1,0 +1,1 @@
+result=Succeeded errors=0 warnings=0 seconds=182 file=E:\shandyjackstone\Jackstone\Builds\J1_Jackstone_1.0.0.apk bytes=44172304 md5=950bda15c02104f8e8a006d13177b994

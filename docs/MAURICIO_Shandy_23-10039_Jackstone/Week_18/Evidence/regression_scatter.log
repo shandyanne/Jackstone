@@ -1,0 +1,65 @@
+Jackstone 0.4 scatter phase checks
+unity=6000.6.0f1 platform=WindowsEditor playMode=True
+screen=1080x1920 ball=Medium
+
+S1   PASS  state=Scatter
+S2   PASS  available=10
+S3   PASS  pileSpread=0.61
+S4   PASS  stoneObjects=10
+S5   PASS  flicked=True state=ScatterFlight
+S6   PASS  spread=0.74 (pile was 0.61)
+S6b  PASS  ballPeak=2.09 (the ball must go up, not slide at the jacks)
+S7   PASS  rating=1 spread=0.74
+S8   PASS  toast='Mahina'
+S9   PASS  stones kinematic and still
+S10  PASS  state=Scatter
+S11  PASS  flicked=True state=ScatterFlight
+S12  PASS  strong=1.29 weak=0.74
+S13  PASS  rating=3 spread=1.29
+S14  PASS  toast='Mahusay!'
+S15  PASS  halfExtent=1.45 max=1.37
+S16  PASS  stones kinematic and still
+S17  PASS  available=10
+S18  PASS  began=True state=Toss
+S18b PASS  flying=True
+S18c PASS  apex=3.12
+S19  PASS  grabbed=1/1
+S20  PASS  state=Result
+S21  PASS  score=197 (clear 100 + speed + scatter 30)
+S22  PASS  reason=''
+S22b PASS  state=Ready (the next round must not scatter again)
+S22c PASS  maxMove=0.000 (the jacks stay on the spots they landed on)
+S22d PASS  stage=Twos needs=2
+S22e PASS  available=10
+S23  PASS  state=ScatterFlight
+S24  PASS  flying=True state=Toss
+S25  PASS  score=172 before=197
+S26  PASS  reason='Touch fault - two jacks were touching'
+S27  PASS  grabbed=1
+S28  PASS  stage=Threes needs=3
+S29  PASS  state=ScatterFlight
+S29b PASS  flying=True
+S30  PASS  state=Result
+S31  PASS  score=147 before=172
+S32  PASS  reason='Caught too early - you need 3 jacks'
+S33  PASS  state=Ready (a retry does not re-scatter)
+S34  PASS  available=10
+S35  PASS  stoneObjects=10
+S36  PASS  grabbed=0
+S37  PASS  spread=0.65 kept=0.65
+S38  PASS  powerFill=0.00
+S39  PASS  state=ScatterFlight
+S40  PASS  flying=True bounces=0
+S41  PASS  state=Pickup after bounce 1
+S42  PASS  score=147 before=147
+S43  PASS  bounces=2
+S44  PASS  score=122 before=147
+S45  PASS  reason='The ball bounced twice'
+S46  PASS  state=ScatterFlight
+S47  PASS  grabbed=1/1
+S48  PASS  tapOnJack=True treatedAsGrab=False (a tap must fall through to the catch)
+S49  PASS  state=Result
+S50  PASS  score=304 (a clear, not a miss)
+S51  PASS  reason=''
+
+59 passed, 0 failed

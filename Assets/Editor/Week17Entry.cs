@@ -60,6 +60,27 @@ public static class Week17Entry
         UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Week 17/Build Release Candidate AAB");
     }
 
+    public static void FinalSettings()
+    {
+        Week18Release.ApplySettings();
+    }
+
+    public static void FinalBuild()
+    {
+        UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Week 18/Build Final APK and AAB");
+    }
+
+    public static void FinalShots()
+    {
+        UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Week 18/Capture Final Screenshots (press Play first)");
+    }
+
+    public static void FinalChecks()
+    {
+        UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Jackstone/Run Scatter Checks (press Play first)");
+        UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Week 14/Run Usability Audit (press Play first)");
+    }
+
     public static string Live()
     {
         Jackstone.GameManager game = UnityEngine.Object.FindAnyObjectByType<Jackstone.GameManager>();
